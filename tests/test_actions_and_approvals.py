@@ -224,7 +224,7 @@ def test_candidates_are_built_by_code_with_facts_and_dry_runs(env):
 
 
 def test_intervention_run_queues_proposals_but_never_executes(env):
-    res = intervention.intervene(env["e"], env["ex"], "fake", risk=r1_risk(env["e"]))
+    res = intervention.intervene(env["e"], env["ex"], "offline", risk=r1_risk(env["e"]))
     assert res["status"] == "accepted"
     queued = [p for p in res["proposals"] if p["status"] == "queued"]
     assert queued and all(env["db"].get("proposals", p["proposal_id"])["status"] == "pending" for p in queued)
@@ -259,7 +259,7 @@ def test_accepted_diagnosis_can_become_a_policy_proposal(env):
         dx = analysis.run(f, e, FakeAnalyst())
         if dx["status"] != "accepted":
             continue
-        res = intervention.intervene(e, env["ex"], "fake", analysis_result=dx)
+        res = intervention.intervene(e, env["ex"], "offline", analysis_result=dx)
         pol = [env["db"].get("proposals", p["proposal_id"]) for p in res["proposals"] if p["status"] == "queued"]
         pol = [p for p in pol if p["kind"] == "policy"]
         if pol:
@@ -274,7 +274,7 @@ def test_accepted_diagnosis_can_become_a_policy_proposal(env):
 # ------------------------------------------------------------------ dashboard
 def test_dashboard_approval_flow(all_http, fresh_world, monkeypatch):
     from ops.web.app import create_app
-    monkeypatch.setenv("AGENT_MODE", "fake")
+    monkeypatch.setenv("AGENT_MODE", "offline")
     with TestClient(create_app(http=all_http, background=False)) as c:
         jid = next(j["job_id"] for j in c.get("/api/at-risk").json()["jobs"] if "R1" in j["risk_rules"])
         assert c.post(f"/interventions/job/{jid}", follow_redirects=False).status_code == 303

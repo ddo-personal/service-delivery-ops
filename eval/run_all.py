@@ -3,7 +3,7 @@
   python -m eval.run_all                 dev seeds 1-20, offline agents (no cost)
   python -m eval.run_all --holdout       hold-out seeds 1001-1005, once (each scorer refuses a second run)
 
-Live agent scoring is separate because it costs credits: python -m eval.score_agents --mode live ...
+Live agent scoring is separate because it is billed: python -m eval.score_agents --mode live ...
 """
 
 import argparse
@@ -25,7 +25,7 @@ def main():
         if m == "eval.verify_plants":
             cmd = [sys.executable, "-m", m]          # checks the default dataset (data/), seed 1
         else:
-            cmd = [sys.executable, "-m", m, *args] + (["--mode", "fake"] if m == "eval.score_agents" else [])
+            cmd = [sys.executable, "-m", m, *args] + (["--mode", "offline"] if m == "eval.score_agents" else [])
         print(f"\n=== {' '.join(cmd[1:])}", flush=True)
         if subprocess.run(cmd).returncode:
             failed.append(m)

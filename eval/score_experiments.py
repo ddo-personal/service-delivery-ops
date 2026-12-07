@@ -1,7 +1,7 @@
 """EVALUATION SIDE ONLY. Run every experiment design and grade the readouts against the true effect.
 
 For each seed:
- 1. At the demo "now", the ops code designs each experiment (offer_incentive, contact_customer,
+ 1. At the scenario "now", the ops code designs each experiment (offer_incentive, contact_customer,
     reassign_job, contact_pro) at the default scope. The eval harness approves each one, standing in
     for the human approver, inside this temporary simulated world only.
  2. The clock moves forward a day at a time; the ops experiment runner enrols, treats (against the

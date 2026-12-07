@@ -164,7 +164,7 @@ def brief(situation: dict, candidates: List[dict], now) -> str:
 # ------------------------------------------------------------------ offline stand-in
 class FakeIntervener:
     """Scripted stand-in (no model): picks the first real candidate and cites its facts."""
-    name, model = "fake", "fake-intervener"
+    name, model = "offline", "offline-stand-in"
 
     def __init__(self, prefer: str = "auto"):
         self.prefer = prefer
@@ -251,7 +251,7 @@ def to_proposals(result: dict, executor: Executor) -> List[dict]:
 
 def make_llm(mode: str):
     s = config.agents()["analysis"]
-    if mode == "fake":
+    if mode == "offline":
         return FakeIntervener()
     if mode == "live":
         return AnthropicLLM(s["model"], s["effort"], s["max_tokens"], s.get("fallbacks"))
@@ -260,11 +260,11 @@ def make_llm(mode: str):
 
 def intervene(engine: Engine, executor: Executor, mode: Optional[str] = None, risk: Optional[dict] = None,
               analysis_result: Optional[dict] = None) -> Optional[dict]:
-    """Run per mode, then queue proposals. demo replays the recorded choice (proposals are re-created
-    and re-validated now); fake runs offline; live calls Claude and records the run."""
+    """Run per mode, then queue proposals. replay replays the recorded choice (proposals are re-created
+    and re-validated now); offline runs the stand-in; live calls Claude and records the run."""
     mode = mode or config.agent_mode()
     subject = risk["job_id"] if risk else f"DX-{analysis_result['finding_id']}"
-    if mode == "demo":
+    if mode == "replay":
         res = recording.find(subject, engine.now.strftime(TS), kind="intervention")
         if not res:
             return None

@@ -2,7 +2,7 @@
 
 **Purpose:** what Service Delivery may do when a job is at risk or a standard slips, who approves
 it, and the limits it runs within. The machine-readable copy is `config/playbook.yaml`. Agents may
-recommend only these actions (the verifier rejects anything else). This prototype executes only
+recommend only these actions (the verifier rejects anything else). This implementation executes only
 against the simulated world.
 
 **Accountable owner:** Head of Service Delivery. Pricing is consulted on incentive spend.

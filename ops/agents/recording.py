@@ -1,4 +1,4 @@
-"""Recordings of agent runs: written by live runs, replayed in demo mode (the default), so the demo
+"""Recordings of agent runs: written by live runs, replayed in replay mode (the default), so the walkthrough
 needs no API key and costs nothing. A recording is refused if anything secret-looking is in it."""
 
 import json

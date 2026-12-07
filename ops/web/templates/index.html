@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block header_right %}
-<div class="sim" title="Simulator control, demo only. A production deployment uses wall-clock time.">
+<div class="sim" title="Simulated clock. A production deployment uses wall-clock time.">
   <span>Simulated now: <strong>{{ now }}</strong></span>
   {% if clock_simulated %}
-  <form method="post" action="/demo/advance?hours=24"><button>+1 day</button></form>
-  <form method="post" action="/demo/advance?hours=168"><button>+7 days</button></form>
+  <form method="post" action="/sim/advance?hours=24"><button>+1 day</button></form>
+  <form method="post" action="/sim/advance?hours=168"><button>+7 days</button></form>
   {% endif %}
 </div>
 {% endblock %}

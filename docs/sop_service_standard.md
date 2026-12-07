@@ -90,7 +90,7 @@ As of 2026-07-06T07:00:00Z (simulated clock, seed 1). Weekly baseline window: 20
 
 Every diagnosis states its owner role. Every recommendation is approved or rejected by a named
 person. Agents never act on their own, and execution is only against the simulated world in this
-prototype.
+implementation.
 
 ## 5. RACI for the handoffs
 

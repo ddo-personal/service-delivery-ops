@@ -1,7 +1,7 @@
 """Ops app: Service Delivery dashboard + JSON API. Reads only through the simulators' APIs.
 
 A background thread syncs the replica from the marketplace event feed every few seconds
-(near-real-time monitoring). Demo-only clock controls call the simulators' /_sim endpoints and
+(near-real-time monitoring). Simulation-only clock controls call the simulators' /_sim endpoints and
 are labelled as simulator controls in the UI.
 """
 
@@ -232,7 +232,7 @@ def create_app(http: Optional[Dict[str, httpx.Client]] = None, sync_interval: fl
 
     def current_result(fid: str, mode: str) -> Optional[dict]:
         res = state.analyses.get(fid)
-        if res is None and mode == "demo":
+        if res is None and mode == "replay":
             res = recording.find(fid, state.engine.now.strftime(TS))
             if res:
                 res = {**res, "replayed": True}
@@ -682,9 +682,9 @@ def create_app(http: Optional[Dict[str, httpx.Client]] = None, sync_interval: fl
         return {"proposal_id": p["id"], "tier": p["tier"], "status": p["status"],
                 "note": "Queued for approval on /queue. Nothing executes until a named person approves it."}
 
-    @app.post("/demo/advance")
-    def demo_advance(hours: float = 24.0):
-        """Simulator control (demo only): advance the simulated clock, then sync."""
+    @app.post("/sim/advance")
+    def sim_advance(hours: float = 24.0):
+        """Simulation control (simulated clock only): advance the simulated clock, then sync."""
         state.clock.advance(hours)
         state.sync()
         return RedirectResponse("/", status_code=303)

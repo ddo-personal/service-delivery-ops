@@ -2,8 +2,8 @@
 
   {"model", "stop_reason", "content": [block dicts], "raw_content": <what to send back>, "usage": {...}}
 
-AnthropicLLM   live calls through the official `anthropic` SDK (costs Console credits).
-FakeAnalyst    deterministic offline stand-in used by tests and AGENT_MODE=fake; no network.
+AnthropicLLM   live calls through the official `anthropic` SDK (billed).
+FakeAnalyst    deterministic offline stand-in used by tests and AGENT_MODE=offline; no network.
 """
 
 import json
@@ -72,8 +72,8 @@ class FakeAnalyst:
     dimension; turn 2 submits a diagnosis built only from facts the tools returned. It exists to
     exercise the loop, tools, verifier and UI offline. Its text says it is a stand-in."""
 
-    name = "fake"
-    model = "fake-analyst"
+    name = "offline"
+    model = "offline-stand-in"
 
     def __init__(self, bad_drafts: int = 0):
         self.bad_drafts = bad_drafts   # submit this many invalid drafts first (tests the retry path)

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Approvals · Service Delivery Ops{% endblock %}
-{% block header_right %}<div class="sim" title="Simulator control, demo only.">Simulated now: <strong>{{ now }}</strong></div>{% endblock %}
+{% block header_right %}<div class="sim" title="Simulated clock. A production deployment uses wall-clock time.">Simulated now: <strong>{{ now }}</strong></div>{% endblock %}
 {% macro proposal_detail(p) -%}
   {% set pl = p.payload %}
   {% if p.kind == "policy" %}

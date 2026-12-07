@@ -81,8 +81,10 @@ def playbook() -> dict:
 
 
 def agent_mode() -> str:
-    """demo (replay recordings, default) | fake (offline stand-in model) | live (Claude API, costs credits)."""
-    mode = os.environ.get("AGENT_MODE", "demo").strip().lower()
-    if mode not in ("demo", "fake", "live"):
-        raise ValueError(f"AGENT_MODE must be demo, fake or live, not {mode!r}")
+    """replay (recorded runs, default) | offline (scripted stand-in, no model) | live (Claude API, billed).
+    The older names demo and fake are accepted for replay and offline."""
+    mode = os.environ.get("AGENT_MODE", "replay").strip().lower()
+    mode = {"demo": "replay", "fake": "offline"}.get(mode, mode)
+    if mode not in ("replay", "offline", "live"):
+        raise ValueError(f"AGENT_MODE must be replay, offline or live, not {mode!r}")
     return mode

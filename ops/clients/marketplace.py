@@ -48,7 +48,7 @@ class MarketplaceClient:
 
 
 class SimClockClient:
-    """Reads 'now'. With clock source 'simulator' it asks the simulators' shared clock (demo only);
+    """Reads 'now'. With clock source 'simulator' it asks the simulators' shared clock (simulation only);
     with 'system' it uses wall-clock time, as a production deployment would."""
 
     def __init__(self, api: Optional[ApiClient], source: str = "simulator"):

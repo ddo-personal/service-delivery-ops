@@ -1,5 +1,5 @@
 {
-  "scorer": "agents_fake",
+  "scorer": "agents_offline",
   "seeds": [
     1001,
     1002,
@@ -11,7 +11,7 @@
   "run_at": "2026-12-07T13:07:22Z",
   "as_of": "2026-07-06T07:00:00",
   "summary": {
-    "mode": "fake",
+    "mode": "offline",
     "analysis": {
       "runs": 17,
       "accepted_rate": 1.0,

@@ -1,6 +1,6 @@
-# Demo script (about 10 minutes)
+# Product walkthrough (about 10 minutes)
 
-One story: a standard slips, the system finds where and why, a person approves an intervention,
+One end-to-end story: a standard slips, the system finds where and why, a person approves an intervention,
 it runs in the simulated world, and a randomized test says whether it works. All data is
 synthetic. Agents never act on their own.
 
@@ -10,8 +10,9 @@ synthetic. Agents never act on their own.
 .venv/bin/python -m launcher
 ```
 
-- Use the default `AGENT_MODE=demo` to replay recorded live runs (after the live run is recorded).
-- Use `AGENT_MODE=fake` for the offline stand-in, labelled as such on every page.
+- `AGENT_MODE=replay` (default) replays recorded, verified Claude runs.
+- `AGENT_MODE=offline` runs the scripted stand-in, labelled as such on every page.
+- `AGENT_MODE=live` calls Claude (billed).
 - Open http://127.0.0.1:8000. The simulated clock starts at 2026-07-06 07:00 UTC.
 - For a clean start, stop the launcher, delete `ops_state/ops.sqlite3`, then start it again.
 
@@ -87,6 +88,15 @@ In Claude Code in this repo, ask: *"Why is claim lead time down in RGN-04?"*
 | Symptom | Fix |
 |---|---|
 | "ops app not ready" | The replica is still syncing at start; wait a few seconds |
-| Analysis page says no recording | `AGENT_MODE=demo` has no recording for this finding at this clock; use `fake`, or record a live run |
+| Analysis page says no recording | `AGENT_MODE=replay` has no recording for this finding at this clock; use `offline`, or record a live run |
 | Approve refused | The kill switch is on (banner at the top), or the name is an agent or system name |
-| Odd state after many demos | Stop, delete `ops_state/ops.sqlite3`, restart |
+| Odd state after many runs | Stop, delete `ops_state/ops.sqlite3`, restart |
+
+## Screenshots
+
+The README screenshots are taken with headless Chrome at 1440 px wide, on a fresh ops database:
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+  --window-size=1440,1500 --screenshot=docs/screenshots/overview.png http://127.0.0.1:8000/
+```

@@ -5,7 +5,7 @@ Every simulator is built with make_app() so they all behave like real services:
   - seeded latency and seeded transient faults (503, 429 + Retry-After); SIM_FAULTS=off / SIM_LATENCY=off
   - X-Request-Id and X-Sim-Now response headers
   - cursor pagination helpers
-  - demo-only /_sim/* controls (clock, faults), excluded from the OpenAPI spec
+  - simulation-only /_sim/* controls (clock, faults), excluded from the OpenAPI spec
 """
 
 import asyncio

@@ -2,7 +2,7 @@
 {% block title %}Intervention · {{ subject }}{% endblock %}
 {% block nav_extra %}<a class="on" href="/interventions/{{ subject }}">Intervention</a>{% endblock %}
 {% block header_right %}
-<div class="sim" title="Simulator control, demo only.">Simulated now: <strong>{{ now }}</strong></div>
+<div class="sim" title="Simulated clock. A production deployment uses wall-clock time.">Simulated now: <strong>{{ now }}</strong></div>
 {% if res and res.status == "running" %}<meta http-equiv="refresh" content="3">{% endif %}
 {% endblock %}
 {% macro said(item) -%}
@@ -15,7 +15,7 @@
     {% if subject.startswith("DX-") %} · from the diagnosis of <a href="/analysis/{{ subject[3:] }}">{{ subject[3:] }}</a>
     {% elif risk %} · at-risk job, rules {% for r in risk.rules %}<span class="tag">{{ r.rule }}</span>{% endfor %} · {{ risk.scheduled_date }} · {{ risk.region_id }} · {{ risk.service_type }} · {{ risk.status }}{% endif %}</div>
   <form method="post" action="{{ '/interventions/diagnosis/' ~ subject[3:] if subject.startswith('DX-') else '/interventions/job/' ~ subject }}" class="inline" style="margin-top:8px">
-    <button>{% if mode == "live" %}Run with Claude (uses Console credits){% elif mode == "fake" %}Run offline stand-in{% else %}Replay recorded run{% endif %}</button>
+    <button>{% if mode == "live" %}Run with Claude{% elif mode == "offline" %}Run offline stand-in{% else %}Replay recorded run{% endif %}</button>
     <span class="kv">Mode: {{ mode }}. Each run adds its picks to the queue as new proposals.</span>
   </form>
 </div>
@@ -25,7 +25,7 @@
 {% elif res.status == "running" %}
 <div class="panel box"><span class="muted">Claude is choosing among the options; this page refreshes.</span></div>
 {% elif res.status == "no_recording" %}
-<div class="panel box muted">No recorded run for this subject at this simulated time. Recordings are made by live runs; use <code>AGENT_MODE=fake</code> for the offline stand-in.</div>
+<div class="panel box muted">No recorded run for this subject at this simulated time. Recordings are made by live runs; use <code>AGENT_MODE=offline</code> for the offline stand-in.</div>
 {% else %}
 <div class="panel box">
   <div><strong>Status:</strong> {% if res.status == "accepted" %}<span class="ok">accepted by the verifier</span>{% else %}<span class="err">{{ res.status }}</span>{% if res.error %} · {{ res.error }}{% endif %}{% endif %}

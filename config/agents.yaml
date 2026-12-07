@@ -1,7 +1,7 @@
 # Agent runtime settings. AGENT_MODE (env) picks how agents run:
-#   demo  (default) replay recordings from recordings/; no API key, no cost
-#   fake  deterministic offline stand-in for the model (tests, CI); no cost
-#   live  call Claude through the official anthropic SDK; costs Console credits; records the run
+#   replay   (default) replay recorded, verified runs from recordings/; no API key, no cost
+#   offline  deterministic scripted stand-in for the model (tests, CI); no cost
+#   live     call Claude through the official anthropic SDK (billed); records the run
 analysis:
   model: claude-opus-5-5
   effort: high               # output_config.effort; Opus 5.5 defaults to medium, so set explicitly

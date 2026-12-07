@@ -76,8 +76,8 @@ Whether an intervention works is measured later by experiments (phase 5), not as
 
 ## Modes
 
-Same as the Analysis agent: `AGENT_MODE=demo` replays `recordings/intervention/...`, `fake` uses
-the offline stand-in (`FakeIntervener`, which picks the first real option and says it is a
+Same as the Analysis agent: `AGENT_MODE=replay` replays `recordings/intervention/...`, `offline` uses
+the scripted stand-in (`FakeIntervener`, which picks the first real option and says it is a
 stand-in), and `live` calls Claude and records the run. Each run adds its choices to the queue as
 new proposals.
 

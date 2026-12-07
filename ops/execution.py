@@ -24,7 +24,7 @@ from ops.opsdb import OpsDB
 
 TS = "%Y-%m-%dT%H:%M:%SZ"
 UNCLAIMED = {"requested", "priced", "offered"}
-AGENT_ACTORS = {"analysis_agent", "intervention_agent", "monitoring_agent", "fake", "system", "policy_runner",
+AGENT_ACTORS = {"analysis_agent", "intervention_agent", "monitoring_agent", "fake", "offline", "system", "policy_runner",
                 "experiment_runner", "executor", "actions_api"}
 
 

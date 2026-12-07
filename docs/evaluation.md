@@ -64,16 +64,28 @@ expected weakness of an observational estimate. It is reported and not corrected
 
 ## Agents: offline vs live
 
-- `--mode fake` runs the offline stand-in agents. It costs nothing and checks only the mechanics:
+- `--mode offline` runs the scripted stand-in agents. It costs nothing and checks only the mechanics:
   - the loop, tools and verifier;
   - zero errors left in accepted output;
   - picks queued inside the playbook and caps.
 
   The stand-in never names a cause, so its root-cause and fit scores say nothing about Claude.
-- `--mode live` runs Claude (`claude-opus-5-5`) and costs Console credits.
+- `--mode live` runs Claude (`claude-opus-5-5`) and is billed.
   - It refuses to run without `--max-runs`, and it prints the measured cost.
-  - The plan: `--seeds 1 --max-runs 8` first, show the cost, then decide on the full dev set and the
-    hold-out.
+  - Measure on one seed first (`--seeds 1 --max-runs 8`), then run the dev set and the hold-out once.
+
+### Recording live runs for replay
+
+`AGENT_MODE=replay` (the default) replays recorded Claude runs, so the dashboard works without a key.
+
+1. Credentials: `ant auth login`, or `ANTHROPIC_API_KEY` in `.env` (git-ignored). Never in a command
+   line, a recording or a commit.
+2. With `AGENT_MODE=live`, start the launcher and run the Analysis agent on the current findings,
+   then the Intervention agent on each accepted diagnosis. Each run is saved under `recordings/`
+   with model, date, settings, drafts, verifier errors, tool calls, facts, usage and cost.
+3. Before committing a recording: its status is accepted, no verifier errors are left, and
+   `grep -ri "sk-ant\|api_key" recordings/` returns nothing. The recorder also redacts key patterns.
+4. Switch back to `AGENT_MODE=replay`. Pages label replayed runs with the model and date.
 
 ## Known limits
 

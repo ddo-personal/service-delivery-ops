@@ -2,7 +2,7 @@
 {% block title %}Analysis · {{ fid }}{% endblock %}
 {% block nav_extra %}<a class="on" href="/analysis/{{ fid }}">Analysis</a>{% endblock %}
 {% block header_right %}
-<div class="sim" title="Simulator control, demo only.">Simulated now: <strong>{{ now }}</strong></div>
+<div class="sim" title="Simulated clock. A production deployment uses wall-clock time.">Simulated now: <strong>{{ now }}</strong></div>
 {% if res and res.status == "running" %}<meta http-equiv="refresh" content="3">{% endif %}
 {% endblock %}
 {% macro said(item) -%}
@@ -46,11 +46,11 @@ pre.errs { white-space: pre-wrap; font-size: 12px; margin: 4px 0 0; }
 <h2>Root-cause analysis <span class="hint">Analysis agent · every number is computed by code and cited · recommendations need human approval</span></h2>
 <div class="panel box">
   <form method="post" action="/analysis/{{ fid }}/run" style="display:flex;gap:12px;align-items:center;margin:0">
-    {% if mode == "demo" %}<button>Replay recorded analysis</button>
-      <span class="kv">Demo mode: replays a recorded run (no API calls, no cost). Live runs: <code>AGENT_MODE=live</code>.</span>
-    {% elif mode == "fake" %}<button>Run offline stand-in</button>
-      <span class="kv">Fake mode: a scripted stand-in exercises tools and verifier; no model call.</span>
-    {% else %}<button {% if res and res.status == "running" %}disabled{% endif %}>Run with Claude (uses Console credits)</button>
+    {% if mode == "replay" %}<button>Replay recorded analysis</button>
+      <span class="kv">Replay mode: replays a recorded, verified run (no API calls, no cost). Live runs: <code>AGENT_MODE=live</code>.</span>
+    {% elif mode == "offline" %}<button>Run offline stand-in</button>
+      <span class="kv">Offline mode: a scripted stand-in exercises tools and verifier; no model call.</span>
+    {% else %}<button {% if res and res.status == "running" %}disabled{% endif %}>Run with Claude</button>
       <span class="kv">Live mode: <code>{{ settings.model }}</code>, effort {{ settings.effort }}, up to {{ settings.max_tool_rounds }} rounds; the run is recorded.</span>
     {% endif %}
   </form>
@@ -132,6 +132,6 @@ pre.errs { white-space: pre-wrap; font-size: 12px; margin: 4px 0 0; }
   {% endfor %}
 </div>
 {% else %}
-<div class="panel box muted">{% if mode == "demo" %}No recorded analysis for this finding yet. Recordings are made by live runs.{% else %}Not run yet.{% endif %}</div>
+<div class="panel box muted">{% if mode == "replay" %}No recorded analysis for this finding yet. Recordings are made by live runs.{% else %}Not run yet.{% endif %}</div>
 {% endif %}
 {% endblock %}

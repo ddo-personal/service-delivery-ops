@@ -5,10 +5,10 @@ Loop (manual, so the verifier sits inside it):
   -> Claude calls submit_diagnosis -> verifier -> accepted, or errors returned for a retry
   (max 2 retries, Rule 4), then dropped. The agent recommends playbook actions; it never acts.
 
-Modes (AGENT_MODE): demo replays a recording; fake uses the offline stand-in; live calls Claude
+Modes (AGENT_MODE): replay replays a recording; offline uses the scripted stand-in; live calls Claude
 and records the run. CLI:
   python -m ops.agents.analysis --list
-  python -m ops.agents.analysis --finding FND-S1-region-RGN-04 [--mode fake|demo|live --allow-spend]
+  python -m ops.agents.analysis --finding FND-S1-region-RGN-04 [--mode offline|replay|live --allow-spend]
 """
 
 import argparse
@@ -172,7 +172,7 @@ def run(finding: dict, engine: Engine, llm, settings: Optional[dict] = None,
 # ------------------------------------------------------------------ modes, replay, rendering
 def make_llm(mode: str):
     s = config.agents()["analysis"]
-    if mode == "fake":
+    if mode == "offline":
         return FakeAnalyst()
     if mode == "live":
         return AnthropicLLM(s["model"], s["effort"], s["max_tokens"], s.get("fallbacks"))
@@ -180,10 +180,10 @@ def make_llm(mode: str):
 
 
 def analyze(finding: dict, engine: Engine, mode: Optional[str] = None, save: bool = True) -> dict:
-    """Run per mode. demo -> replay the recording (None if none); fake -> offline run (not saved);
+    """Run per mode. replay -> the recording (None if none); offline -> stand-in run (not saved);
     live -> Claude run, recorded."""
     mode = mode or config.agent_mode()
-    if mode == "demo":
+    if mode == "replay":
         rec = recording.find(finding["finding_id"], engine.now.strftime(TS))
         if rec:
             rec = {**rec, "replayed": True}
@@ -251,13 +251,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Analysis agent (root cause of a monitoring finding)")
     ap.add_argument("--list", action="store_true", help="list current findings and recordings")
     ap.add_argument("--finding", help="finding id, e.g. FND-S1-region-RGN-04")
-    ap.add_argument("--mode", choices=["demo", "fake", "live"], help="default: AGENT_MODE or demo")
-    ap.add_argument("--allow-spend", action="store_true", help="required for --mode live (costs Console credits)")
+    ap.add_argument("--mode", choices=["replay", "offline", "live"], help="default: AGENT_MODE or replay")
+    ap.add_argument("--allow-spend", action="store_true", help="required for --mode live (calls the Claude API, billed)")
     ap.add_argument("--json", action="store_true", help="print the full result JSON")
     a = ap.parse_args(argv)
     mode = a.mode or config.agent_mode()
     if mode == "live" and not a.allow_spend:
-        sys.exit("live mode calls the Claude API and costs credits; re-run with --allow-spend")
+        sys.exit("live mode calls the Claude API (billed); re-run with --allow-spend")
     from ops import monitoring
     from ops.web.app import OpsState      # same API-only replica the dashboard uses
     st = OpsState()
@@ -278,7 +278,7 @@ def main(argv=None):
         sys.exit(f"no current finding {a.finding}; see --list")
     res = analyze(f, st.engine, mode)
     if res is None:
-        sys.exit(f"no recording for {a.finding}; demo mode replays recordings only (try --mode fake)")
+        sys.exit(f"no recording for {a.finding}; replay mode replays recordings only (try --mode offline)")
     print(json.dumps(res, indent=1, default=str) if a.json else to_text(res))
     if res.get("recording_file"):
         print("recorded:", res["recording_file"])

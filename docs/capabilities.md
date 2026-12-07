@@ -1,9 +1,9 @@
-# Job description → this repo
+# Capability map
 
-How the work in this repo maps to what service-delivery roles at on-demand home-services
-marketplaces typically ask for. Everything runs on synthetic data in a simulated world.
+What a Service Delivery function at an on-demand home-services marketplace needs, and where each
+piece is built here. Everything runs on synthetic data in a simulated world.
 
-| The role asks for | Where it shows | Files |
+| Capability | Where it is built | Files |
 |---|---|---|
 | Define the standard for completion rates and speed | Six standards with targets, error budgets, owners and a north star; baseline vs current | `docs/sop_service_standard.md`, `config/standards.yaml` |
 | Measure adherence | Standards computed on matured outcomes, 28-day windows, burn rates, RAG, slices by region, Pro, service, vertical and delivery model | `ops/outcomes.py`, `ops/standards.py`, `ops/engine.py`, Overview |

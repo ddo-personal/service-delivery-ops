@@ -1,6 +1,6 @@
 """EVALUATION SIDE ONLY. Score the at-risk rules against what actually happened.
 
-For each seed, at the demo "now":
+For each seed, at the scenario "now":
   population  open jobs whose service window starts within the at-risk horizon (same as ops.at_risk)
   flagged     jobs the rules flag (R1-R4; W1 is a watch flag, scored separately)
 Then the clock moves forward (no actions taken) until the jobs' north-star outcomes are known, and

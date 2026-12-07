@@ -1,7 +1,7 @@
 [project]
 name = "service-delivery-ops"
 version = "0.1.0"
-description = "AI-powered service delivery operations prototype for a fictional home-services marketplace (synthetic data)."
+description = "AI-powered service delivery operations system for a fictional home-services marketplace (synthetic data)."
 requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115",
@@ -14,7 +14,7 @@ dependencies = [
 
 [project.optional-dependencies]
 live = ["anthropic>=2.17"]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "openapi-core>=0.19", "werkzeug>=3"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

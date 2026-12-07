@@ -90,7 +90,7 @@ def main():
               f"significant in {pct(s['pros']['significant_rate'])} (planted multiplier "
               f"{t['planted']['pro_low_earner_mult']}x on weekly churn, defined on total earnings).", ""]
 
-    for mode in ("live", "fake"):
+    for mode in ("live", "offline"):
         g = load(f"agents_{mode}", kind)
         if not g:
             continue

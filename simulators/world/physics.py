@@ -11,7 +11,7 @@ from datetime import date, datetime, timedelta
 START = date(2026, 4, 6)            # Monday, week 1
 DAYS = 119                           # 17 weeks
 END = START + timedelta(days=DAYS - 1)   # 2026-08-02
-NOW0 = datetime(2026, 7, 6, 7, 0)    # demo "now": start of week 14 (13 weeks of history)
+NOW0 = datetime(2026, 7, 6, 7, 0)    # scenario "now": start of week 14 (13 weeks of history)
 WINDOW_START_H = 8                   # promised arrival window starts 08:00
 WINDOW_HOURS = 8
 

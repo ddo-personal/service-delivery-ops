@@ -37,7 +37,7 @@ P2_DROP_RATE = 0.15
 P3_OVERBOOK = 2.0
 P4_PAYOUT_PER_HOUR_SHARE = 0.68   # P4: payout per hour cut to 68% of the Pros' reference rate
 T1_DATES = [date(2026, 6, 9), date(2026, 6, 10)]          # week 10 severe rain
-FUTURE_STORM_DATE = date(2026, 7, 15)                      # severe forecast visible in demo
+FUTURE_STORM_DATE = date(2026, 7, 15)                      # severe forecast visible at the scenario start
 T2_SERVICE_BOOST = 8.0
 
 

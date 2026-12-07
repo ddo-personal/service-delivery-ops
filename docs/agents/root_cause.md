@@ -67,18 +67,18 @@ nothing reaches the approval queue.
 
 ## Modes and recordings
 
-- `AGENT_MODE=demo` (default): replays `recordings/analysis/<finding>__<as_of>.json`. Needs no key
+- `AGENT_MODE=replay` (default): replays `recordings/analysis/<finding>__<as_of>.json`. Needs no key
   and costs nothing.
-- `AGENT_MODE=fake`: a scripted offline stand-in that exercises tools, verifier and UI. Its text
+- `AGENT_MODE=offline`: a scripted stand-in that exercises tools, verifier and UI. Its text
   says it is a stand-in.
-- `AGENT_MODE=live`: calls Claude. It costs Console credits, the CLI needs `--allow-spend`, and the
+- `AGENT_MODE=live`: calls Claude. It is billed, the CLI needs `--allow-spend`, and the
   run is recorded with model, settings, prompts, every turn, tool calls, drafts with verifier
   errors, facts, token usage and the cost estimate. A recording is refused if it contains anything
   secret-looking: API keys, bearer tokens, simulator tokens, or configured credential values.
 
 ```bash
 .venv/bin/python -m ops.agents.analysis --list
-.venv/bin/python -m ops.agents.analysis --finding FND-S1-region-RGN-04 --mode fake
+.venv/bin/python -m ops.agents.analysis --finding FND-S1-region-RGN-04 --mode offline
 .venv/bin/python -m ops.agents.analysis --finding FND-S1-region-RGN-04 --mode live --allow-spend
 ```
 

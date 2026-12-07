@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Weekly review · Service Delivery Ops{% endblock %}
-{% block header_right %}<div class="sim" title="Simulator control, demo only.">Simulated now: <strong>{{ now }}</strong></div>{% endblock %}
+{% block header_right %}<div class="sim" title="Simulated clock. A production deployment uses wall-clock time.">Simulated now: <strong>{{ now }}</strong></div>{% endblock %}
 {% block main %}
 <style>.memo{padding:20px 28px}.memo h2{margin-top:18px}.memo ul{margin:6px 0 10px}details.panel{padding:12px 28px;margin-top:12px}</style>
 <div class="panel memo">

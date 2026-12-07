@@ -51,7 +51,7 @@ Base north-star failure rate of open jobs in the horizon: 9%.
 - Recurring-plan share: 90% of the failed cohort vs 78% of the comparison group (selection the observational estimate carries).
 - Pro retention, low payout vs rest: churn higher in 40% of seeds, significant in 0% (planted multiplier 3.0x on weekly churn, defined on total earnings).
 
-## Agents (fake, n=5 seeds)
+## Agents (offline, n=5 seeds)
 
 > offline stand-in agents: mechanics only. The stand-in never names a cause, so root-cause and fit scores say nothing about Claude; they need --mode live.
 

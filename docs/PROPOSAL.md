@@ -91,7 +91,7 @@ The marketplace loop is modelled explicitly: **customer requests → job is pric
 eligible Pros → a Pro claims → completes → payment captured, Pro paid, commission taken.**
 
 Timeline: 13 weeks of history plus **4 weeks of future** to replay (time for experiments to read
-out). Dates are **2026-04-06 → 2026-08-02**, and demo "now" starts 2026-07-05.
+out). Dates are **2026-04-06 → 2026-08-02**, and the scenario "now" starts 2026-07-05.
 
 | Entity | Key fields |
 |---|---|
@@ -126,7 +126,7 @@ Response parameters (the true effects) are private to the simulator process and 
 
 All simulators share bearer auth (401 without it), cursor pagination, ISO-8601 UTC timestamps,
 `X-Request-Id`, seeded latency, seeded `503`/`429` + `Retry-After` (`SIM_FAULTS=off` to
-disable) and idempotency keys on POSTs. Demo-only controls are under `/_sim/*` (clock, faults,
+disable) and idempotency keys on POSTs. Simulation-only controls are under `/_sim/*` (clock, faults,
 reset). They are excluded from the published specs and labelled simulator-only.
 
 **Marketplace (full)** `/v1`: `GET regions, verticals, service-types, customers[/{id}],
@@ -235,7 +235,7 @@ All Claude output passes the verifier (§1 rule 4). Each agent has a definition 
 `docs/agents/` (purpose, trigger, inputs, tools, output contract, guardrails, evals) and its
 prompt in `ops/agents/prompts/`.
 
-**Modes.** *Demo* (the default) replays recorded, verified runs, labelled with the model and date.
+**Modes.** *Replay* (the default) replays recorded, verified runs, labelled with the model and date.
 *Live* calls Claude, verifies, and records the full run. Everything else (simulators, monitoring,
 approvals, execution, experiments, effectiveness, retention) runs live in both modes. Tests use a
 fake client.
@@ -311,7 +311,7 @@ ops/        clients/ metrics standards monitoring at_risk facts verify playbook 
 eval/       answer_key.json verify_plants score_*.py seeds.yaml results/
 recordings/
 docs/       architecture.md sop_service_standard.md sop_intervention_playbook.md agents/
-            demo_script.md recording_plan.md jd_map.md
+            walkthrough.md capabilities.md
 tests/      unit, contract (client ↔ spec), isolation, guardrails (no execute without approval/policy, caps, kill switch)
 ```
 
@@ -329,7 +329,7 @@ tests/      unit, contract (client ↔ spec), isolation, guardrails (no execute 
 | 5 Prove | 2.5 | Experiments engine, effectiveness page, retention/LTV page |
 | 6 Claude Code | 1 | Skill + subagents + CLI |
 | 7 Evals | 1.5 | All scorers, dev seeds, hold-out once |
-| 8 Docs & demo | 1.5 | README, SOPs + RACI, architecture diagram, WBR, screenshots, demo script, recording plan, JD map |
+| 8 Docs | 1.5 | README, SOPs + RACI, architecture diagram, WBR, screenshots, walkthrough, capability map |
 
 **Stretch:** MCP server, webhooks, Claude-written WBR narrative, mix-adjusted detector, W-2 vs
 1099 delivery-model comparison page.
@@ -339,9 +339,9 @@ stay full-featured.
 
 ---
 
-## 13. Job description → this repo
+## 13. Capability map
 
-| The role asks for | Where it shows |
+| Capability | Where it shows |
 |---|---|
 | Define the standard for completion rates and speed | SOP + `standards.yaml`: baseline vs elevated target, error budgets, north star |
 | Measure adherence | Monitoring agent, standards dashboard, RAG with maturity lag |

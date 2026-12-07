@@ -19,12 +19,12 @@ Intervention, per accepted diagnosis:
   experiments_ok    every experiment pick has a valid pre-registrable spec
 
 Modes (--mode):
-  fake  the offline stand-in agents. No cost. Scores only the mechanics (loop, verifier, queueing);
-        the stand-in never names a root cause, so root_cause_ok is expected to be false.
-  live  Claude (claude-opus-5-5). Costs Console credits, so it needs --max-runs (agent runs allowed) and
+  offline  the scripted stand-in agents. No cost. Scores only the mechanics (loop, verifier, queueing);
+           the stand-in never names a root cause, so root_cause_ok is expected to be false.
+  live     Claude (claude-opus-5-5). Billed, so it needs --max-runs (agent runs allowed) and
         prints the measured cost per run. Run --seeds 1 --max-runs 8 first and look at the cost.
 
-Usage: python -m eval.score_agents --mode fake --seeds 1-20   (hold-out: --holdout, once)
+Usage: python -m eval.score_agents --mode offline --seeds 1-20   (hold-out: --holdout, once)
 """
 
 import argparse
@@ -140,13 +140,13 @@ def score_seed(sw: SeedWorld, mode: str, budget: Budget) -> dict:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["fake", "live"], default="fake")
+    ap.add_argument("--mode", choices=["offline", "live"], default="offline")
     ap.add_argument("--seeds", default="1-20")
-    ap.add_argument("--max-runs", type=int, help="live: maximum agent runs (each costs credits)")
+    ap.add_argument("--max-runs", type=int, help="live: maximum agent runs (each is billed)")
     ap.add_argument("--holdout", action="store_true")
     a = ap.parse_args()
     if a.mode == "live" and not a.max_runs:
-        raise SystemExit("live mode costs Console credits: pass --max-runs N (start with --seeds 1 --max-runs 8)")
+        raise SystemExit("live mode is billed: pass --max-runs N (start with --seeds 1 --max-runs 8)")
     seeds = seeds_from_args(a.seeds, a.holdout, f"agents_{a.mode}")
     budget = Budget(a.max_runs if a.mode == "live" else None)
     per = {}
@@ -179,7 +179,7 @@ def main():
                          "experiments_ok_rate": mean([float(x["experiments_ok"]) for x in iv if x.get("experiments_ok") is not None])},
         "cost_usd": budget.cost,
     }
-    if a.mode == "fake":
+    if a.mode == "offline":
         summary["note"] = ("offline stand-in agents: mechanics only. The stand-in never names a cause, so root-cause "
                            "and fit scores say nothing about Claude; they need --mode live.")
     out = write_result(f"agents_{a.mode}", seeds, a.holdout, summary, per)

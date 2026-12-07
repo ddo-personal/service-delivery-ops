@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Audit log · Service Delivery Ops{% endblock %}
-{% block header_right %}<div class="sim" title="Simulator control, demo only.">Simulated now: <strong>{{ now }}</strong></div>{% endblock %}
+{% block header_right %}<div class="sim" title="Simulated clock. A production deployment uses wall-clock time.">Simulated now: <strong>{{ now }}</strong></div>{% endblock %}
 {% block main %}
 <h2>Audit log <span class="hint">append-only · each entry carries the hash of the one before, so any edit or deletion breaks the chain</span></h2>
 <div class="panel box">

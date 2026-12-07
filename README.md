@@ -1,5 +1,35 @@
 # Service Delivery Ops
 
+[![tests](https://github.com/ddo-personal/service-delivery-ops/actions/workflows/tests.yml/badge.svg)](https://github.com/ddo-personal/service-delivery-ops/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)
+
+## In one minute
+
+- **Problem.** On a home-services marketplace, a booked job that is not delivered as promised costs
+  the customer, and often the customer's future bookings. Ops teams find out late, guess at the
+  cause, and rarely know which fix actually works.
+- **What this is.** An end-to-end Service Delivery operating system:
+  - a written service standard with owners and targets;
+  - monitoring over five simulated source systems;
+  - Claude agents that diagnose root causes and propose interventions, with every number checked
+    by a verifier;
+  - human approval with caps, a kill switch and a hash-chained audit log;
+  - execution against a simulated world;
+  - randomized experiments, retention cost, and a weekly business review.
+- **Evidence.** Scored against planted ground truth on hold-out seeds, run once
+  ([report](eval/results/REPORT_holdout.md)):
+  - planted overloaded-Pro and under-priced-service problems found on 5 of 5 seeds;
+  - at-risk rules caught 30% of upcoming failures, against 9% for a claim-only baseline;
+  - the incentive experiment's confidence interval covered the true effect on 5 of 5 seeds;
+  - a planted no-effect intervention was never shipped.
+  - The evaluation also found a real weakness: the observational retention estimate understates
+    churn after a failure (2.89x estimated vs 5.50x true), and the report says so.
+- **Tour.** [Screenshots](#screenshots) · [10-minute walkthrough](docs/walkthrough.md) ·
+  [Architecture](docs/architecture.md) · [Capability map](docs/capabilities.md)
+
+## Overview
+
 An AI-first Service Delivery operating system for a **fictional** two-sided home-services
 marketplace. Customers book outdoor jobs, and independent Pros claim and complete them. The
 system:
@@ -10,8 +40,8 @@ system:
 - executes them in a simulated world;
 - proves with randomized tests whether they work.
 
-It is a portfolio prototype, motivated by service-delivery roles at on-demand home-services
-marketplaces in general. **All data is synthetic**, generated from a seed. No real company,
+It is motivated by service delivery at on-demand home-services marketplaces in general.
+**All data is synthetic**, generated from a seed. No real company,
 customer or Pro data is used, and nothing is ever sent to a real person or system.
 
 ## What it does
@@ -30,8 +60,8 @@ customer or Pro data is used, and nothing is ever sent to a real person or syste
 
 ## Screenshots
 
-Simulated clock 2026-07-06; offline stand-in agents (`AGENT_MODE=fake`) until the live Claude runs
-are recorded.
+Simulated clock 2026-07-06. The Analysis and Intervention pages show the scripted offline
+stand-in (`AGENT_MODE=offline`); replayed Claude runs use the same pages.
 
 | | |
 |---|---|
@@ -75,8 +105,9 @@ Scored by code against each seed's answer key and the generator's ground truth:
   shipped.
 - **Weakness found:** the observational retention estimate understates the churn a failure
   causes, so LTV at risk is understated. The report shows the gap; nothing was tuned to close it.
-- Agent accuracy (root cause, fit of the chosen intervention) needs live Claude runs, which are not
-  recorded yet. Offline, the stand-in agents test the mechanics: the loop, verifier, queue and caps.
+- Agent mechanics (loop, verifier, queue, caps) are scored offline: every accepted output had zero
+  verifier errors. Scoring Claude's root-cause and intervention accuracy uses the same harness in
+  live mode (`eval.score_agents --mode live`); those scored runs are pending.
 
 ## Run it
 
@@ -97,17 +128,17 @@ python3.12 -m venv .venv
 | Ask from Claude Code | Open this repo in Claude Code: "what's at risk tomorrow?" |
 
 **Agent modes** (`AGENT_MODE` in `.env`, copied from `.env.example`):
-- `demo` replays recorded runs;
-- `fake` is a labelled offline stand-in;
-- `live` calls Claude (`claude-opus-5-5`) and needs Console credits: run `ant auth login`, or set
+- `replay` (default) replays recorded, verified Claude runs;
+- `offline` is a labelled, scripted stand-in (used by the tests and CI);
+- `live` calls Claude (`claude-opus-5-5`) and is billed: run `ant auth login`, or set
   `ANTHROPIC_API_KEY` in `.env`, which is git-ignored.
 
 ## Limits
 
 - **Simulated truth.** Truth is the simulator's. The scores show the methods recover what was
   planted, under the simulator's assumptions.
-- **No live recordings yet.** The live Claude runs (and so the demo-mode recordings and agent
-  accuracy) wait on credits. See [recording plan](docs/recording_plan.md).
+- **Live agent accuracy not yet scored.** The harness is built and the offline mechanics are scored;
+  the scored live Claude runs are pending. See [Evaluation](docs/evaluation.md).
 - **Verifier in Claude Code.** In interactive Claude Code, the verifier is a required step in the
   skill, not a hard gate. The app's agents and the CLI's `propose` enforce it; a chat session
   could skip `verify`.
@@ -117,6 +148,24 @@ python3.12 -m venv .venv
   design says so before approval.
 - **Pro-pay retention.** The Pro-pay retention effect is not detected: the ops measure and the
   planted mechanism define "low pay" differently.
+
+## How it was built
+
+- **Design.** Built in eight phases from a written design ([proposal](docs/PROPOSAL.md)): data model
+  and planted problems first, then simulators and clients, standards and monitoring, the agents and
+  verifier, approvals and execution, experiments and retention, evaluation, and docs.
+- **Rules before code.** A short rule set ([CLAUDE.md](CLAUDE.md)) fixed the non-negotiables up
+  front: synthetic data only, humans authorize every action, code computes every number, every
+  claim cites its data, and "proven" means a randomized test. The code and tests enforce them:
+  - the verifier;
+  - the approval checks in the actions client;
+  - an isolation test that keeps `ops/` away from the answer key.
+- **AI-assisted engineering.** I set the scope, the rules and the evaluation design, and reviewed
+  each phase. Most of the code was written with [Claude Code](https://claude.com/claude-code) as
+  pair programmer. The same repo ships a Claude Code skill and subagents for the ops team
+  ([Claude Code layer](docs/claude_code.md)).
+- **Honest evaluation.** Planted answers stay out of the system's reach, dev seeds 1–20 were used
+  for development, and hold-out seeds 1001–1005 were run once and recorded as they came out.
 
 ## Docs
 
@@ -128,7 +177,11 @@ python3.12 -m venv .venv
 - [Evaluation](docs/evaluation.md)
 - [Claude Code layer](docs/claude_code.md)
 - [Weekly review sample](docs/wbr_sample.md)
-- [Demo script](docs/demo_script.md)
-- [Recording plan](docs/recording_plan.md)
-- [Job description map](docs/jd_map.md)
-- [Original proposal](docs/PROPOSAL.md)
+- [Product walkthrough](docs/walkthrough.md)
+- [Capability map](docs/capabilities.md)
+- [Design proposal](docs/PROPOSAL.md)
+
+## License
+
+[MIT](LICENSE). The data is synthetic; any resemblance to a real company, customer or Pro is
+coincidental.

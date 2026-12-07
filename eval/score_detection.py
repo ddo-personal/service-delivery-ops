@@ -1,7 +1,7 @@
 """EVALUATION SIDE ONLY. Score the Monitoring agent's findings against each seed's answer key.
 
 For each seed: generate the world, point the simulators at it, sync the ops replica through the
-APIs (in-process transport), run monitoring at the demo "now", and compare to the answer key.
+APIs (in-process transport), run monitoring at the scenario "now", and compare to the answer key.
 
   plant detected   a finding on the planted slice for one of the plant's standards
   onset strict     the finding's onset week starts within 7 days of the planted onset

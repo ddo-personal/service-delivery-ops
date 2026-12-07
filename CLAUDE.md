@@ -1,6 +1,6 @@
 # Service Delivery Ops: AI-powered service delivery for a home-services marketplace
 
-Portfolio prototype. A fictional two-sided marketplace (customers book outdoor-services jobs,
+A fictional two-sided marketplace (customers book outdoor-services jobs,
 independent Pros claim and complete them) plus a Service Delivery operating system: a written
 service standard, monitoring, a root-cause agent, an intervention agent, approvals, execution
 against a simulated world, experiments, retention and evals. The design is in `docs/PROPOSAL.md`.
@@ -46,7 +46,7 @@ against a simulated world, experiments, retention and evals. The design is in `d
   `ops/clients/`), never from `data/`. Swapping a simulator for a real system is a config change
   (`config/services.yaml` base URL + token env var), not a code change.
 - Every simulator: OpenAPI spec in `openapi/`, bearer auth, cursor pagination, ISO-8601 UTC
-  timestamps, seeded latency and faults (`SIM_FAULTS=off`), shared simulated clock. Demo-only
+  timestamps, seeded latency and faults (`SIM_FAULTS=off`), shared simulated clock. Simulation-only
   controls live under `/_sim/*` and are excluded from the specs.
 - Store numbers unrounded; round only for display.
 - Secrets: `.env` is git-ignored; only `.env.example` is committed. Never commit keys or put
@@ -68,7 +68,7 @@ against a simulated world, experiments, retention and evals. The design is in `d
 - `simulators/`: `common/` (auth, pagination, clock, faults), one package per service
 - `ops/`: clients, replica sync, standards, monitoring, at-risk, facts, verifier, agents, web
 - `eval/`: answer key, plant checks, scorers (evaluation side only)
-- `docs/`: proposal, SOPs, agent definitions, architecture, demo script
+- `docs/`: proposal, SOPs, agent definitions, architecture, walkthrough, capability map
 
 ## Git
 
