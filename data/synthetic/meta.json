@@ -1,0 +1,15 @@
+{
+  "seed": 1,
+  "start": "2026-04-06",
+  "end": "2026-08-02",
+  "now0": "2026-07-06T07:00:00Z",
+  "counts": {
+    "customers": 2200,
+    "pros": 102,
+    "bookings": 3520,
+    "jobs": 13477,
+    "events": 93801,
+    "tickets": 634
+  },
+  "note": "Synthetic data. All names, places and people are fictional."
+}

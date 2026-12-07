@@ -1,0 +1,1568 @@
+components:
+  schemas:
+    Booking:
+      properties:
+        booking_id:
+          title: Booking Id
+          type: string
+        created_at:
+          title: Created At
+          type: string
+        customer_id:
+          title: Customer Id
+          type: string
+        recurrence:
+          enum:
+          - weekly
+          - biweekly
+          - none
+          title: Recurrence
+          type: string
+        service_type:
+          title: Service Type
+          type: string
+        status:
+          enum:
+          - active
+          - cancelled
+          title: Status
+          type: string
+      required:
+      - booking_id
+      - customer_id
+      - service_type
+      - recurrence
+      - created_at
+      - status
+      title: Booking
+      type: object
+    BookingPage:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/Booking'
+          title: Data
+          type: array
+        has_more:
+          title: Has More
+          type: boolean
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      required:
+      - has_more
+      - next_cursor
+      - data
+      title: BookingPage
+      type: object
+    Customer:
+      properties:
+        churned_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Churned At
+        created_at:
+          title: Created At
+          type: string
+        customer_id:
+          title: Customer Id
+          type: string
+        plan:
+          enum:
+          - recurring
+          - one_off
+          title: Plan
+          type: string
+        region_id:
+          title: Region Id
+          type: string
+        status:
+          enum:
+          - active
+          - churned
+          title: Status
+          type: string
+      required:
+      - customer_id
+      - region_id
+      - plan
+      - created_at
+      - status
+      - churned_at
+      title: Customer
+      type: object
+    CustomerPage:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/Customer'
+          title: Data
+          type: array
+        has_more:
+          title: Has More
+          type: boolean
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      required:
+      - has_more
+      - next_cursor
+      - data
+      title: CustomerPage
+      type: object
+    Error:
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+      - error
+      type: object
+    Event:
+      properties:
+        action_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Action Id
+        amount:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Amount
+        cancelled_by:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cancelled By
+        commission:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Commission
+        event_id:
+          title: Event Id
+          type: integer
+        from_date:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: From Date
+        from_pro_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: From Pro Id
+        initiated_by:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Initiated By
+        job_id:
+          title: Job Id
+          type: string
+        new_pro_payout:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: New Pro Payout
+        on_site_minutes:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: On Site Minutes
+        pro_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Pro Id
+        pro_payout:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Pro Payout
+        quoted_price:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Quoted Price
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reason
+        scheduled_date:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Scheduled Date
+        template:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Template
+        to_date:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: To Date
+        ts:
+          title: Ts
+          type: string
+        type:
+          enum:
+          - requested
+          - priced
+          - offered
+          - claimed
+          - pro_cancelled
+          - rescheduled
+          - started
+          - completed
+          - paid
+          - cancelled
+          - incentive_applied
+          - reassigned
+          - customer_contacted
+          - pro_contacted
+          title: Type
+          type: string
+      required:
+      - event_id
+      - ts
+      - job_id
+      - type
+      title: Event
+      type: object
+    EventPage:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/Event'
+          title: Data
+          type: array
+        has_more:
+          title: Has More
+          type: boolean
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      required:
+      - has_more
+      - next_cursor
+      - data
+      title: EventPage
+      type: object
+    Job:
+      properties:
+        booking_id:
+          title: Booking Id
+          type: string
+        cancel_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cancel Reason
+        cancelled_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cancelled At
+        cancelled_by:
+          anyOf:
+          - enum:
+            - customer
+            - system
+            - pro
+            type: string
+          - type: 'null'
+          title: Cancelled By
+        claimed_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Claimed At
+        commission_rate:
+          title: Commission Rate
+          type: number
+        completed_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Completed At
+        customer_id:
+          title: Customer Id
+          type: string
+        incentive_total:
+          title: Incentive Total
+          type: number
+        job_id:
+          title: Job Id
+          type: string
+        original_scheduled_date:
+          title: Original Scheduled Date
+          type: string
+        paid_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Paid At
+        pro_drop_count:
+          title: Pro Drop Count
+          type: integer
+        pro_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Pro Id
+        pro_payout:
+          title: Pro Payout
+          type: number
+        quoted_price:
+          title: Quoted Price
+          type: number
+        region_id:
+          title: Region Id
+          type: string
+        requested_at:
+          title: Requested At
+          type: string
+        reschedule_count:
+          title: Reschedule Count
+          type: integer
+        scheduled_date:
+          title: Scheduled Date
+          type: string
+        service_type:
+          title: Service Type
+          type: string
+        started_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Started At
+        status:
+          enum:
+          - requested
+          - priced
+          - offered
+          - claimed
+          - in_progress
+          - completed
+          - paid
+          - cancelled
+          title: Status
+          type: string
+        updated_at:
+          title: Updated At
+          type: string
+        vertical:
+          title: Vertical
+          type: string
+        window:
+          title: Window
+          type: string
+      required:
+      - job_id
+      - booking_id
+      - customer_id
+      - region_id
+      - vertical
+      - service_type
+      - quoted_price
+      - pro_payout
+      - commission_rate
+      - requested_at
+      - original_scheduled_date
+      - scheduled_date
+      - window
+      - status
+      - pro_id
+      - claimed_at
+      - started_at
+      - completed_at
+      - paid_at
+      - cancelled_at
+      - cancelled_by
+      - cancel_reason
+      - reschedule_count
+      - pro_drop_count
+      - incentive_total
+      - updated_at
+      title: Job
+      type: object
+    JobPage:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/Job'
+          title: Data
+          type: array
+        has_more:
+          title: Has More
+          type: boolean
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      required:
+      - has_more
+      - next_cursor
+      - data
+      title: JobPage
+      type: object
+    Payout:
+      properties:
+        amount:
+          title: Amount
+          type: number
+        commission:
+          title: Commission
+          type: number
+        job_id:
+          title: Job Id
+          type: string
+        paid_at:
+          title: Paid At
+          type: string
+        pro_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Pro Id
+        pro_payout:
+          title: Pro Payout
+          type: number
+      required:
+      - job_id
+      - pro_id
+      - paid_at
+      - amount
+      - pro_payout
+      - commission
+      title: Payout
+      type: object
+    PayoutPage:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/Payout'
+          title: Data
+          type: array
+        has_more:
+          title: Has More
+          type: boolean
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      required:
+      - has_more
+      - next_cursor
+      - data
+      title: PayoutPage
+      type: object
+    Pro:
+      properties:
+        churned_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Churned At
+        crew_size:
+          title: Crew Size
+          type: integer
+        delivery_model:
+          enum:
+          - independent_1099
+          - employed_crew_w2
+          title: Delivery Model
+          type: string
+        display_name:
+          title: Display Name
+          type: string
+        home_region_id:
+          title: Home Region Id
+          type: string
+        onboarded_at:
+          title: Onboarded At
+          type: string
+        pro_id:
+          title: Pro Id
+          type: string
+        service_areas:
+          items:
+            type: string
+          title: Service Areas
+          type: array
+        skills:
+          items:
+            type: string
+          title: Skills
+          type: array
+        stated_capacity_per_day:
+          title: Stated Capacity Per Day
+          type: integer
+        status:
+          enum:
+          - active
+          - churned
+          title: Status
+          type: string
+      required:
+      - pro_id
+      - display_name
+      - home_region_id
+      - service_areas
+      - skills
+      - delivery_model
+      - crew_size
+      - stated_capacity_per_day
+      - onboarded_at
+      - status
+      - churned_at
+      title: Pro
+      type: object
+    ProPage:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/Pro'
+          title: Data
+          type: array
+        has_more:
+          title: Has More
+          type: boolean
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      required:
+      - has_more
+      - next_cursor
+      - data
+      title: ProPage
+      type: object
+    Region:
+      properties:
+        name:
+          title: Name
+          type: string
+        neighbors:
+          items:
+            type: string
+          title: Neighbors
+          type: array
+        region_id:
+          title: Region Id
+          type: string
+      required:
+      - region_id
+      - name
+      - neighbors
+      title: Region
+      type: object
+    RegionList:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/Region'
+          title: Data
+          type: array
+      required:
+      - data
+      title: RegionList
+      type: object
+    ServiceType:
+      properties:
+        base_price:
+          title: Base Price
+          type: number
+        name:
+          title: Name
+          type: string
+        service_type:
+          title: Service Type
+          type: string
+        standard_duration_hours:
+          title: Standard Duration Hours
+          type: number
+        vertical:
+          title: Vertical
+          type: string
+      required:
+      - service_type
+      - vertical
+      - name
+      - standard_duration_hours
+      - base_price
+      title: ServiceType
+      type: object
+    ServiceTypeList:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/ServiceType'
+          title: Data
+          type: array
+      required:
+      - data
+      title: ServiceTypeList
+      type: object
+    Vertical:
+      properties:
+        name:
+          title: Name
+          type: string
+        vertical:
+          title: Vertical
+          type: string
+      required:
+      - vertical
+      - name
+      title: Vertical
+      type: object
+    VerticalList:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/Vertical'
+          title: Data
+          type: array
+      required:
+      - data
+      title: VerticalList
+      type: object
+  securitySchemes:
+    bearerAuth:
+      scheme: bearer
+      type: http
+info:
+  description: 'Simulated marketplace platform: customers, Pros, bookings, jobs, payouts and a job event feed. Synthetic
+    data. Stands in for the real platform API; swap the base URL to use a real system.'
+  title: Marketplace Platform API (simulator)
+  version: 1.0.0
+openapi: 3.1.0
+paths:
+  /v1/bookings:
+    get:
+      operationId: list_bookings_v1_bookings_get
+      parameters:
+      - in: query
+        name: customer_id
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Customer Id
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 100
+          maximum: 2000
+          minimum: 1
+          title: Limit
+          type: integer
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingPage'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: List Bookings
+      tags:
+      - marketplace
+  /v1/bookings/{booking_id}:
+    get:
+      operationId: get_booking_v1_bookings__booking_id__get
+      parameters:
+      - in: path
+        name: booking_id
+        required: true
+        schema:
+          title: Booking Id
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Resource not found (or not visible yet)
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: Get Booking
+      tags:
+      - marketplace
+  /v1/customers:
+    get:
+      operationId: list_customers_v1_customers_get
+      parameters:
+      - in: query
+        name: region_id
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Region Id
+      - in: query
+        name: status
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 100
+          maximum: 2000
+          minimum: 1
+          title: Limit
+          type: integer
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerPage'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: List Customers
+      tags:
+      - marketplace
+  /v1/customers/{customer_id}:
+    get:
+      operationId: get_customer_v1_customers__customer_id__get
+      parameters:
+      - in: path
+        name: customer_id
+        required: true
+        schema:
+          title: Customer Id
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Resource not found (or not visible yet)
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: Get Customer
+      tags:
+      - marketplace
+  /v1/events:
+    get:
+      description: Job event feed in occurrence order. Poll with the returned cursor to receive new events.
+      operationId: list_events_v1_events_get
+      parameters:
+      - description: Opaque cursor from a previous page
+        in: query
+        name: after
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Opaque cursor from a previous page
+          title: After
+      - description: Comma-separated event types
+        in: query
+        name: types
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Comma-separated event types
+          title: Types
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 500
+          maximum: 2000
+          minimum: 1
+          title: Limit
+          type: integer
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventPage'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: List Events
+      tags:
+      - marketplace
+  /v1/jobs:
+    get:
+      operationId: list_jobs_v1_jobs_get
+      parameters:
+      - in: query
+        name: region_id
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Region Id
+      - in: query
+        name: vertical
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Vertical
+      - in: query
+        name: service_type
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Service Type
+      - in: query
+        name: status
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status
+      - in: query
+        name: pro_id
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Pro Id
+      - in: query
+        name: customer_id
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Customer Id
+      - in: query
+        name: scheduled_from
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Scheduled From
+      - in: query
+        name: scheduled_to
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Scheduled To
+      - in: query
+        name: updated_since
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Updated Since
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 100
+          maximum: 2000
+          minimum: 1
+          title: Limit
+          type: integer
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobPage'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: List Jobs
+      tags:
+      - marketplace
+  /v1/jobs/{job_id}:
+    get:
+      operationId: get_job_v1_jobs__job_id__get
+      parameters:
+      - in: path
+        name: job_id
+        required: true
+        schema:
+          title: Job Id
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Resource not found (or not visible yet)
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: Get Job
+      tags:
+      - marketplace
+  /v1/jobs/{job_id}/events:
+    get:
+      operationId: get_job_events_v1_jobs__job_id__events_get
+      parameters:
+      - in: path
+        name: job_id
+        required: true
+        schema:
+          title: Job Id
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventPage'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Resource not found (or not visible yet)
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: Get Job Events
+      tags:
+      - marketplace
+  /v1/payouts:
+    get:
+      operationId: list_payouts_v1_payouts_get
+      parameters:
+      - in: query
+        name: pro_id
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Pro Id
+      - in: query
+        name: paid_from
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Paid From
+      - in: query
+        name: paid_to
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Paid To
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 100
+          maximum: 2000
+          minimum: 1
+          title: Limit
+          type: integer
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayoutPage'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: List Payouts
+      tags:
+      - marketplace
+  /v1/pros:
+    get:
+      operationId: list_pros_v1_pros_get
+      parameters:
+      - in: query
+        name: region_id
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Region Id
+      - in: query
+        name: status
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status
+      - in: query
+        name: delivery_model
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Delivery Model
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 100
+          maximum: 2000
+          minimum: 1
+          title: Limit
+          type: integer
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProPage'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: List Pros
+      tags:
+      - marketplace
+  /v1/pros/{pro_id}:
+    get:
+      operationId: get_pro_v1_pros__pro_id__get
+      parameters:
+      - in: path
+        name: pro_id
+        required: true
+        schema:
+          title: Pro Id
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pro'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Resource not found (or not visible yet)
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: Get Pro
+      tags:
+      - marketplace
+  /v1/regions:
+    get:
+      operationId: list_regions_v1_regions_get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegionList'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: List Regions
+      tags:
+      - marketplace
+  /v1/service-types:
+    get:
+      operationId: list_service_types_v1_service_types_get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceTypeList'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: List Service Types
+      tags:
+      - marketplace
+  /v1/verticals:
+    get:
+      operationId: list_verticals_v1_verticals_get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerticalList'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: List Verticals
+      tags:
+      - marketplace
+security:
+- bearerAuth: []
+servers:
+- description: Local simulator. Replace with the real system's base URL.
+  url: http://127.0.0.1:8101
+tags:
+- name: marketplace

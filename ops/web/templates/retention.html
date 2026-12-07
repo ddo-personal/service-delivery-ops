@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Retention · Service Delivery Ops{% endblock %}
+{% block header_right %}<div class="sim" title="Simulator control, demo only.">Simulated now: <strong>{{ now }}</strong></div>{% endblock %}
+{% macro pct(x) %}{{ fmt(x, "rate") if x is not none else "—" }}{% endmacro %}
+{% macro bar(g, label) -%}
+<tr><td>{{ label }}</td><td class="num">{{ fmt(g.n, "count") }}</td><td class="num"><strong>{{ pct(g.rate) }}</strong></td>
+  <td class="num kv">{% if g.ci_low is not none %}{{ fmt(g.ci_low, "rate") }} to {{ fmt(g.ci_high, "rate") }}{% endif %}</td>
+  <td style="width:260px">{% if g.rate is not none %}
+    <svg width="240" height="18" role="img" aria-label="{{ label }} retention {{ pct(g.rate) }}">
+      <rect x="0" y="5" width="240" height="8" rx="4" fill="var(--grey-track)"/>
+      <rect x="0" y="5" width="{{ (g.rate * 240)|round(1) }}" height="8" rx="4" fill="var(--accent)"/>
+      <line x1="{{ (g.ci_low * 240)|round(1) }}" x2="{{ (g.ci_high * 240)|round(1) }}" y1="9" y2="9" stroke="var(--text-primary)" stroke-width="1.5"/>
+    </svg>{% endif %}</td></tr>
+{%- endmacro %}
+{% block main %}
+{% set c, p, v, r = ret.customers, ret.pros, ret.ltv, ret.at_risk %}
+<h2>LTV at risk from failures <span class="hint">observational · owner: Service Delivery + Retention</span></h2>
+<div class="grid">
+  <div class="panel tile"><div class="label">LTV at risk (last {{ r.window_days }} days of failures)</div>
+    <div class="value">{{ fmt(r.ltv_at_risk_usd, "usd") if r.ltv_at_risk_usd is not none else "—" }}</div>
+    <div class="meta">{{ fmt(r.customers_with_recent_failure, "count") }} active customers with a failed job × excess 60-day churn {{ pct(r.excess_churn_60d) }} × LTV</div></div>
+  <div class="panel tile"><div class="label">Customer LTV (contribution)</div>
+    <div class="value">{{ fmt(v.ltv_usd, "usd") if v.ltv_usd is not none else "—" }}</div>
+    <div class="meta">{{ fmt(v.contribution_per_customer_month_usd, "usd") }} per customer-month ÷ monthly churn {{ pct(v.monthly_churn_rate) }}{% if v.lifetime_capped %} (lifetime capped){% endif %} · last {{ v.window_days }} days</div></div>
+  <div class="panel tile"><div class="label">Churn after a failed job</div>
+    <div class="value">{{ fmt(c.comparison.churn_multiplier, "multiple") if c.comparison.churn_multiplier is not none else "—" }}</div>
+    <div class="meta">60-day churn {{ pct(c.comparison.churn_exposed) }} after a failure vs {{ pct(c.comparison.churn_reference) }} without (p {{ fmt(c.comparison.p_value, "p_value") if c.comparison.p_value is not none else "—" }})</div></div>
+</div>
+
+<h2>Customer 60-day retention <span class="hint">failure = a {{ c.standard_used }} miss · index: first failure, or first judged job · indexed {{ (c.index_from or "")[:10] }} to {{ (c.index_to or "")[:10] }} (full follow-up)</span></h2>
+<div class="panel">
+<table>
+  <tr><th>Group</th><th class="num">Customers</th><th class="num">Retained 60 days</th><th class="num">95% CI</th><th>Retention</th></tr>
+  {{ bar(c.failed, "Had a failed job") }}
+  {{ bar(c.not_failed, "No failed job") }}
+</table>
+<div class="kv" style="padding:8px 12px">Difference {{ pct(c.comparison.retention_difference) }} (95% CI {{ pct(c.comparison.ci_low) }} to {{ pct(c.comparison.ci_high) }}). Association, not effect: customers with failures may differ in other ways.</div>
+</div>
+
+<h2>Pro 60-day retention <span class="hint">by payout per standard hour over each Pro's first {{ p.payout_days or 28 }} days · observational</span></h2>
+<div class="panel">
+{% if p.low_payout %}
+<table>
+  <tr><th>Group</th><th class="num">Pros</th><th class="num">Retained 60 days</th><th class="num">95% CI</th><th>Retention</th></tr>
+  {{ bar(p.low_payout, "Bottom payout quartile (≤ " ~ fmt(p.low_payout_threshold_per_hour, "usd") ~ "/h)") }}
+  {{ bar(p.rest, "Other Pros") }}
+</table>
+<div class="kv" style="padding:8px 12px">Churn multiplier {{ fmt(p.comparison.churn_multiplier, "multiple") if p.comparison.churn_multiplier is not none else "—" }} · difference {{ pct(p.comparison.retention_difference) }} (p {{ fmt(p.comparison.p_value, "p_value") if p.comparison.p_value is not none else "—" }}).</div>
+{% else %}<div class="empty">{{ p.note }}</div>{% endif %}
+</div>
+
+<h2>LTV at risk by region <span class="hint">{{ r.method }}</span></h2>
+<div class="panel">
+<table>
+  <tr><th>Region</th><th class="num">Customers with a recent failure</th><th class="num">LTV at risk</th></tr>
+  {% for x in r.by_region %}<tr><td class="id">{{ x.region_id }}</td><td class="num">{{ fmt(x.customers, "count") }}</td><td class="num">{{ fmt(x.ltv_at_risk_usd, "usd") if x.ltv_at_risk_usd is not none else "—" }}</td></tr>{% endfor %}
+</table>
+</div>
+<p class="kv">{{ ret.caveat }}</p>
+{% endblock %}

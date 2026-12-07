@@ -1,0 +1,35 @@
+# Where the ops app finds each external system. Point base_url at a real system and set the
+# token env var to swap a simulator out; no code change needed.
+clock:
+  # simulator: "now" comes from the simulators' shared clock (GET /_sim/clock on marketplace).
+  # system: wall-clock time (what a production deployment would use).
+  source: simulator
+services:
+  marketplace:
+    base_url: http://127.0.0.1:8101
+    token_env: MARKETPLACE_TOKEN
+    stands_in_for: Marketplace platform (requests, pricing, offers, claims, jobs, payments)
+  dispatch:
+    base_url: http://127.0.0.1:8102
+    token_env: DISPATCH_TOKEN
+    stands_in_for: Pro app / dispatch (availability, service areas, workload)
+  weather:
+    base_url: http://127.0.0.1:8103
+    token_env: WEATHER_TOKEN
+    stands_in_for: Commercial weather data vendor
+  crm:
+    base_url: http://127.0.0.1:8104
+    token_env: CRM_TOKEN
+    stands_in_for: Support / CRM ticketing system
+  actions:
+    base_url: http://127.0.0.1:8105
+    token_env: ACTIONS_TOKEN
+    stands_in_for: Dispatch, messaging and incentive systems
+    simulated: true        # the actions client refuses execute mode unless this is true
+ops:
+  port: 8000
+  page_size: 1000
+  retries: 4
+  timeout_s: 10
+  # proposals, approvals, policies, executions and the hash-chained audit log (git-ignored)
+  state_db: ops_state/ops.sqlite3

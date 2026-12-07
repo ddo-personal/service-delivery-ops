@@ -1,0 +1,371 @@
+components:
+  schemas:
+    Alert:
+      properties:
+        date:
+          title: Date
+          type: string
+        headline:
+          title: Headline
+          type: string
+        issued_at:
+          title: Issued At
+          type: string
+        kind:
+          enum:
+          - observed
+          - forecast
+          title: Kind
+          type: string
+        level:
+          enum:
+          - advisory
+          - severe
+          title: Level
+          type: string
+        region_id:
+          title: Region Id
+          type: string
+      required:
+      - region_id
+      - date
+      - level
+      - kind
+      - issued_at
+      - headline
+      title: Alert
+      type: object
+    AlertList:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/Alert'
+          title: Data
+          type: array
+      required:
+      - data
+      title: AlertList
+      type: object
+    Error:
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+      - error
+      type: object
+    Forecast:
+      properties:
+        alert:
+          enum:
+          - none
+          - advisory
+          - severe
+          title: Alert
+          type: string
+        date:
+          title: Date
+          type: string
+        issued_at:
+          title: Issued At
+          type: string
+        kind:
+          const: forecast
+          title: Kind
+          type: string
+        lead_days:
+          title: Lead Days
+          type: integer
+        precip_mm:
+          title: Precip Mm
+          type: number
+        precip_probability:
+          title: Precip Probability
+          type: number
+        region_id:
+          title: Region Id
+          type: string
+        temp_c:
+          title: Temp C
+          type: number
+        wind_kph:
+          title: Wind Kph
+          type: number
+      required:
+      - region_id
+      - date
+      - kind
+      - issued_at
+      - lead_days
+      - precip_mm
+      - precip_probability
+      - temp_c
+      - wind_kph
+      - alert
+      title: Forecast
+      type: object
+    ForecastList:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/Forecast'
+          title: Data
+          type: array
+      required:
+      - data
+      title: ForecastList
+      type: object
+    Observation:
+      properties:
+        alert:
+          enum:
+          - none
+          - advisory
+          - severe
+          title: Alert
+          type: string
+        date:
+          title: Date
+          type: string
+        kind:
+          const: observed
+          title: Kind
+          type: string
+        precip_mm:
+          title: Precip Mm
+          type: number
+        region_id:
+          title: Region Id
+          type: string
+        temp_c:
+          title: Temp C
+          type: number
+        wind_kph:
+          title: Wind Kph
+          type: number
+      required:
+      - region_id
+      - date
+      - kind
+      - precip_mm
+      - temp_c
+      - wind_kph
+      - alert
+      title: Observation
+      type: object
+    ObservationList:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/Observation'
+          title: Data
+          type: array
+      required:
+      - data
+      title: ObservationList
+      type: object
+  securitySchemes:
+    bearerAuth:
+      scheme: bearer
+      type: http
+info:
+  description: 'Simulated commercial weather vendor: observed daily history, 7-day forecasts issued as of now, and
+    weather alerts by region. Synthetic data.'
+  title: Weather Data API (simulator)
+  version: 1.0.0
+openapi: 3.1.0
+paths:
+  /v1/alerts:
+    get:
+      description: 'Alerts by region and day: observed for past days, forecast for today onward (up to 7 days).'
+      operationId: alerts_v1_alerts_get
+      parameters:
+      - in: query
+        name: from
+        required: true
+        schema:
+          title: From
+          type: string
+      - in: query
+        name: to
+        required: true
+        schema:
+          title: To
+          type: string
+      - in: query
+        name: region_id
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Region Id
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlertList'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: Alerts
+      tags:
+      - weather
+  /v1/forecast:
+    get:
+      description: Daily forecast for today and the next days, issued as of now.
+      operationId: forecast_v1_forecast_get
+      parameters:
+      - in: query
+        name: region_id
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Region Id
+      - in: query
+        name: days
+        required: false
+        schema:
+          default: 7
+          maximum: 8
+          minimum: 1
+          title: Days
+          type: integer
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForecastList'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: Forecast
+      tags:
+      - weather
+  /v1/history:
+    get:
+      description: Observed daily weather. Only complete days (before today) are available.
+      operationId: history_v1_history_get
+      parameters:
+      - in: query
+        name: from
+        required: true
+        schema:
+          title: From
+          type: string
+      - in: query
+        name: to
+        required: true
+        schema:
+          title: To
+          type: string
+      - in: query
+        name: region_id
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Region Id
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservationList'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: History
+      tags:
+      - weather
+security:
+- bearerAuth: []
+servers:
+- description: Local simulator. Replace with the real system's base URL.
+  url: http://127.0.0.1:8103
+tags:
+- name: weather

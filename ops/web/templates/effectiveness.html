@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Effectiveness · Service Delivery Ops{% endblock %}
+{% block header_right %}<div class="sim" title="Simulator control, demo only.">Simulated now: <strong>{{ now }}</strong></div>{% endblock %}
+{% macro pct(x) %}{{ fmt(x, "rate") if x is not none else "—" }}{% endmacro %}
+{% block main %}
+<h2>Proven <span class="hint">randomized experiments with a pre-registered primary metric · the only evidence called proven</span></h2>
+<div class="panel">
+{% if eff.proven %}
+<table>
+  <tr><th>Experiment</th><th>Action and scope</th><th>Primary metric</th><th class="num">Treatment</th><th class="num">Control</th><th class="num">Lift</th><th class="num">95% CI</th><th class="num">p</th><th>Recommended</th><th>Decided</th></tr>
+  {% for x in eff.proven %}
+  <tr><td class="id"><a href="/experiments/{{ x.experiment_id }}">{{ x.experiment_id }}</a></td>
+    <td><span class="tag">{{ x.action }}</span> <span class="id">{{ x.scope.items()|map("join", "=")|join(", ") or "all" }}</span>{% if x.params.amount %} <span class="kv">{{ fmt(x.params.amount, "usd") }}</span>{% endif %}</td>
+    <td>{{ x.metric }}</td>
+    <td class="num">{{ pct(x.mean_treat) }}<div class="kv">n {{ fmt(x.n_treat, "count") }}</div></td>
+    <td class="num">{{ pct(x.mean_control) }}<div class="kv">n {{ fmt(x.n_control, "count") }}</div></td>
+    <td class="num"><strong>{{ pct(x.lift) }}</strong></td>
+    <td class="num">{% if x.ci_low is not none %}{{ fmt(x.ci_low, "rate") }} to {{ fmt(x.ci_high, "rate") }}{% else %}—{% endif %}</td>
+    <td class="num">{{ fmt(x.p_value, "p_value") if x.p_value is not none else "—" }}</td>
+    <td>{{ x.recommendation }}</td><td>{% if x.decision %}<strong>{{ x.decision }}</strong> <span class="kv">{{ x.decided_by }}</span>{% else %}<span class="muted">pending</span>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<div class="empty">No experiment has read out yet. Nothing is proven. <a href="/experiments">Design an experiment</a>.</div>{% endif %}
+</div>
+
+<h2>Observational <span class="hint">approved one-off actions and policy runs vs matched comparable untreated jobs · not randomized · never called proven</span></h2>
+<div class="panel">
+{% if eff.observational %}
+<table>
+  <tr><th>Action</th><th>Metric</th><th class="num">Executed</th><th class="num">Outcome known</th><th class="num">Matched</th><th class="num">Treated</th><th class="num">Comparable jobs</th><th class="num">Difference</th><th>From</th></tr>
+  {% for x in eff.observational %}
+  <tr><td><span class="tag">{{ x.action }}</span></td><td>{{ x.metric or "— (no job-level metric)" }}{% if x.direction %} <span class="kv">({{ "higher" if x.direction == "max" else "lower" }} is better)</span>{% endif %}</td>
+    <td class="num">{{ fmt(x.executed, "count") }}</td><td class="num">{{ fmt(x.matured, "count") }}</td>
+    <td class="num">{{ fmt(x.matched, "count") }}{% if x.unmatched %}<div class="kv">{{ x.unmatched }} without a match</div>{% endif %}</td>
+    <td class="num">{{ pct(x.treated_rate) }}</td>
+    <td class="num">{{ pct(x.comparator_rate) }}<div class="kv">{{ fmt(x.n_comparators, "count") }} jobs</div></td>
+    <td class="num"><strong>{{ pct(x.difference) }}</strong></td>
+    <td class="kv">{{ x.sources|join(", ") }}</td></tr>
+  {% endfor %}
+</table>
+<div class="kv" style="padding:8px 12px">Method: {{ eff.observational[0].method }}. {{ eff.caveat }}</div>
+{% else %}<div class="empty">No approved actions have executed yet.</div>{% endif %}
+</div>
+{% endblock %}

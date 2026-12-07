@@ -1,0 +1,49 @@
+# Machine-readable mirror of docs/sop_service_standard.md. Keep the two in sync.
+# Rates are fractions. "direction: min" = rate must be >= target; "max" = rate must be <= target.
+window_days: 28          # rolling window for each standard
+burn_window_days: 7      # recent window for burn rate
+service_window_start_hour: 8   # promised arrival window starts 08:00 on the scheduled date
+rag:
+  green_min_budget_remaining: 0.5   # > 50% of budget left and burn <= 1x
+  red_burn_rate: 2.0                # burn >= 2x => Red
+standards:
+  S1:
+    name: Claim lead time
+    definition: Jobs claimed by a Pro at least 24 h before the promised window starts
+    direction: min
+    target: 0.95
+    owner: Supply / Pro Ops
+    claim_lead_hours: 24
+  S2:
+    name: On-time completion
+    definition: Claimed jobs completed on the promised date (weather-excused days excluded)
+    direction: min
+    target: 0.92
+    owner: Service Delivery
+  S3:
+    name: Pro reliability
+    definition: Claimed jobs dropped (cancelled) by the Pro after claiming
+    direction: max
+    target: 0.03
+    owner: Pro Ops
+  S4:
+    name: Pro reschedules
+    definition: Jobs rescheduled by the Pro, excluding weather-excused days
+    direction: max
+    target: 0.08
+    owner: Service Delivery
+  S5:
+    name: Quality
+    definition: Completed jobs with a quality complaint within 7 days
+    direction: max
+    target: 0.025
+    owner: Support + Pro Ops
+    maturity_days: 7
+  NS:
+    name: Delivered as promised (north star)
+    definition: Jobs completed on the promised date (or weather-excused) with no quality complaint, among jobs not cancelled by the customer
+    direction: min
+    target: 0.85
+    owner: Service Delivery
+weather_excusal:
+  alert_level: severe     # misses on a severe-alert day in the job's region are excused (S2, S4, NS)

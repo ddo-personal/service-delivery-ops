@@ -1,0 +1,258 @@
+components:
+  schemas:
+    Error:
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+      - error
+      type: object
+    Ticket:
+      properties:
+        category:
+          enum:
+          - quality
+          - no_show
+          - late
+          - billing
+          - other
+          title: Category
+          type: string
+        created_at:
+          title: Created At
+          type: string
+        customer_id:
+          title: Customer Id
+          type: string
+        job_id:
+          title: Job Id
+          type: string
+        resolved_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Resolved At
+        severity:
+          enum:
+          - low
+          - medium
+          - high
+          title: Severity
+          type: string
+        status:
+          enum:
+          - open
+          - resolved
+          title: Status
+          type: string
+        subject:
+          title: Subject
+          type: string
+        ticket_id:
+          title: Ticket Id
+          type: string
+      required:
+      - ticket_id
+      - job_id
+      - customer_id
+      - created_at
+      - category
+      - severity
+      - status
+      - resolved_at
+      - subject
+      title: Ticket
+      type: object
+    TicketPage:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/Ticket'
+          title: Data
+          type: array
+        has_more:
+          title: Has More
+          type: boolean
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      required:
+      - data
+      - has_more
+      - next_cursor
+      title: TicketPage
+      type: object
+  securitySchemes:
+    bearerAuth:
+      scheme: bearer
+      type: http
+info:
+  description: 'Simulated support ticketing system: customer tickets linked to jobs. Synthetic data.'
+  title: Support / CRM API (simulator)
+  version: 1.0.0
+openapi: 3.1.0
+paths:
+  /v1/tickets:
+    get:
+      operationId: list_tickets_v1_tickets_get
+      parameters:
+      - in: query
+        name: job_id
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Job Id
+      - in: query
+        name: customer_id
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Customer Id
+      - in: query
+        name: category
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Category
+      - in: query
+        name: created_from
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Created From
+      - in: query
+        name: created_to
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Created To
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 100
+          maximum: 2000
+          minimum: 1
+          title: Limit
+          type: integer
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketPage'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: List Tickets
+      tags:
+      - crm
+  /v1/tickets/{ticket_id}:
+    get:
+      operationId: get_ticket_v1_tickets__ticket_id__get
+      parameters:
+      - in: path
+        name: ticket_id
+        required: true
+        schema:
+          title: Ticket Id
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Resource not found (or not visible yet)
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: Get Ticket
+      tags:
+      - crm
+security:
+- bearerAuth: []
+servers:
+- description: Local simulator. Replace with the real system's base URL.
+  url: http://127.0.0.1:8104
+tags:
+- name: crm

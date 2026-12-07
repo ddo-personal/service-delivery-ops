@@ -1,0 +1,54 @@
+# Experiments engine (ops/experiments.py). Rule 5: only a randomized test with a pre-registered
+# primary metric counts as "proven". Every number in a design or readout is computed by code from
+# these settings and the replica; the settings themselves are written into each experiment's spec.
+
+seed: 20260705              # assignment hash seed (assignment = hash(seed, experiment id, unit id))
+alpha: 0.05                 # two-sided significance level
+power: 0.80                 # target power for the sample size calculation
+max_units_per_arm: 400
+max_enrol_days: 14          # enrolment stops at the sample size or after this many days
+max_wait_days: 10           # after enrolment, read out once every unit's outcome is known, or after this
+history_days: 28            # history used for the baseline and the expected enrolment rate
+pro_horizon_days: 14        # Pro-level experiments: outcomes on the Pro's jobs judged in this many days
+
+# Metrics. job-level metrics reuse the standards' per-job judgement (and its maturity rule);
+# "@pro" metrics are a Pro's rate over jobs judged in the horizon after enrolment.
+metrics:
+  S1: {label: "Claimed 24 h before the window (S1)", unit: job, direction: max}
+  S2: {label: "Completed on the promised date (S2)", unit: job, direction: max}
+  S5: {label: "No quality complaint within 7 days (S5)", unit: job, direction: max}
+  NS: {label: "Delivered as promised (north star)", unit: job, direction: max}
+  customer_cancel: {label: "Cancelled by the customer", unit: job, direction: min}
+  S3@pro: {label: "Pro's jobs dropped by the Pro (S3)", unit: pro, direction: min}
+  S2@pro: {label: "Pro's jobs on time (S2)", unit: pro, direction: max}
+
+# One design template per playbook action that can be tested. Eligibility windows are at least
+# 24 h wide, so a sync cadence of up to a day still catches every job once.
+designs:
+  offer_incentive:
+    unit: job
+    primary: S1
+    mde: 0.10                # minimum detectable effect (absolute change in the primary metric)
+    guardrails: [NS]
+    eligibility: {within_hours: 50, min_hours: 26}
+    default_amount_usd: 15
+  contact_customer:
+    unit: job
+    primary: customer_cancel
+    mde: 0.05
+    guardrails: [NS]
+    eligibility: {within_hours: 72, min_hours: 12}
+    template: weather_reschedule_offer
+  reassign_job:
+    unit: job
+    primary: S2
+    mde: 0.10
+    guardrails: [S5]
+    eligibility: {within_hours: 50, min_hours: 12}
+  contact_pro:
+    unit: pro
+    primary: S3@pro
+    mde: 0.05
+    guardrails: [S2@pro]
+    eligibility: {drop_rate_multiple: 1.0, min_n: 10}
+    template: reliability_check

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Intervention · {{ subject }}{% endblock %}
+{% block nav_extra %}<a class="on" href="/interventions/{{ subject }}">Intervention</a>{% endblock %}
+{% block header_right %}
+<div class="sim" title="Simulator control, demo only.">Simulated now: <strong>{{ now }}</strong></div>
+{% if res and res.status == "running" %}<meta http-equiv="refresh" content="3">{% endif %}
+{% endblock %}
+{% macro said(item) -%}
+{% for s in item.segments %}{% if s.fact %}<span class="fact" title="{{ s.title }}">{{ s.text }}</span>{% else %}{{ s.text }}{% endif %}{% endfor %}
+{%- endmacro %}
+{% block main %}
+<h2>Intervention <span class="hint">Intervention agent · picks from options code built and dry-ran · every pick goes to the approval queue</span></h2>
+<div class="panel box">
+  <div><span class="id">{{ subject }}</span>
+    {% if subject.startswith("DX-") %} · from the diagnosis of <a href="/analysis/{{ subject[3:] }}">{{ subject[3:] }}</a>
+    {% elif risk %} · at-risk job, rules {% for r in risk.rules %}<span class="tag">{{ r.rule }}</span>{% endfor %} · {{ risk.scheduled_date }} · {{ risk.region_id }} · {{ risk.service_type }} · {{ risk.status }}{% endif %}</div>
+  <form method="post" action="{{ '/interventions/diagnosis/' ~ subject[3:] if subject.startswith('DX-') else '/interventions/job/' ~ subject }}" class="inline" style="margin-top:8px">
+    <button>{% if mode == "live" %}Run with Claude (uses Console credits){% elif mode == "fake" %}Run offline stand-in{% else %}Replay recorded run{% endif %}</button>
+    <span class="kv">Mode: {{ mode }}. Each run adds its picks to the queue as new proposals.</span>
+  </form>
+</div>
+
+{% if not res %}
+<div class="panel box muted">Not run yet.</div>
+{% elif res.status == "running" %}
+<div class="panel box"><span class="muted">Claude is choosing among the options; this page refreshes.</span></div>
+{% elif res.status == "no_recording" %}
+<div class="panel box muted">No recorded run for this subject at this simulated time. Recordings are made by live runs; use <code>AGENT_MODE=fake</code> for the offline stand-in.</div>
+{% else %}
+<div class="panel box">
+  <div><strong>Status:</strong> {% if res.status == "accepted" %}<span class="ok">accepted by the verifier</span>{% else %}<span class="err">{{ res.status }}</span>{% if res.error %} · {{ res.error }}{% endif %}{% endif %}
+    {% if res.replayed %}<span class="kv"> · replayed recording</span>{% endif %}
+    <span class="kv"> · models {{ (res.models_used or [])|join(", ") or "—" }}{% if res.cost_usd is not none %} · cost {{ fmt(res.cost_usd, "usd") }}{% endif %}</span></div>
+  {% if view and view.summary %}<div style="margin-top:6px">{{ said(view.summary) }}</div>{% endif %}
+  {% if view and view.last_errors %}<pre class="errs kv">{{ view.last_errors|join("\n") }}</pre>{% endif %}
+</div>
+
+{% if res.proposals %}
+<div class="panel box">
+  {% for p in res.proposals %}
+  <div>{{ p.candidate_id }}:
+    {% if p.status == "queued" %}<span class="ok">queued</span> as <a href="/queue">{{ p.proposal_id }}</a>
+    {% elif p.status == "no_action" %}no action chosen
+    {% else %}<span class="err">not queued</span> <span class="kv">{{ p.error }}</span>{% endif %}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<h2>Options <span class="hint">built by code (Rule 3): every amount, budget and cap is computed and cited · sim actions were dry-run</span></h2>
+<div class="panel">
+<table>
+  <tr><th>Option</th><th>Tier</th><th>Action</th><th>Target</th><th>What</th><th>Agent's pick</th></tr>
+  {% for c in view.candidates %}
+  <tr {% if c.selected %}style="background:var(--good-track)"{% endif %}>
+    <td class="id">{{ c.candidate_id }}</td><td><span class="tier">{{ c.tier }}</span></td>
+    <td><span class="tag">{{ c.action }}</span></td><td class="id">{{ c.target }}</td>
+    <td>{{ c.note }}{% if c.preview %}<div class="kv">Dry-run: {{ c.preview }}</div>{% endif %}
+      {% if c.fact_items %}<details class="ev"><summary>Computed values ({{ c.fact_items|length }})</summary><ul>
+        {% for f in c.fact_items %}<li><code>{{ f.id }}</code> {{ f.name }}: <strong>{{ f.display }}</strong> <span class="muted">{{ f.label }} · {{ f.source.service }} <code>{{ f.source.endpoint }}</code></span></li>{% endfor %}
+      </ul></details>{% endif %}</td>
+    <td>{% if c.selected %}<strong>{{ c.priority }}</strong><div>{{ said(c.rationale) }}</div>
+      {% if c.rationale.facts %}<details class="ev"><summary>Evidence ({{ c.rationale.facts|length }})</summary><ul>
+        {% for f in c.rationale.facts %}<li><code>{{ f.id }}</code> <strong>{{ f.display }}</strong> {{ f.label }}</li>{% endfor %}</ul></details>{% endif %}
+      {% else %}<span class="muted">—</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+
+<div class="panel box" style="margin-top:12px">
+  <div class="kv">Verifier: picks must be listed options (at most 3; "no action" alone), and the text must pass the same rules as the Analysis agent (no untraced numbers, every claim cited, no claim that anything happened or will work). Rejected drafts are returned for a fix (max 2 retries), then dropped.</div>
+  {% for d in res.drafts or [] %}
+  <div style="margin-top:6px"><strong>Draft {{ loop.index }}</strong>:
+    {% if d.errors %}<span class="err">rejected ({{ d.errors|length }})</span><pre class="errs kv" style="white-space:pre-wrap">{{ d.errors|join("\n") }}</pre>{% else %}<span class="ok">passed</span>{% endif %}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

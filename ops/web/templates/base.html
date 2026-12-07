@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Service Delivery Ops{% endblock %}</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
+  --hairline: rgba(11,11,11,0.10); --grid: #e7e7e7; --axis: #c2c2c2;
+  --accent: #257de0; --deemph: #9a9a9a;
+  --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+  --good-track: #d7f2dc; --warning-track: #fdeec9; --critical-track: #f8d8d8; --grey-track: #ececec;
+  --good-text: #006c10;
+}
+@media (prefers-color-scheme: dark) {
+  .viz-root {
+    color-scheme: dark;
+    --surface-0: #0f0f0f; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --hairline: rgba(255,255,255,0.10); --grid: #303030; --axis: #474747;
+    --accent: #338ced; --deemph: #6f6f6f;
+    --good-track: #17361c; --warning-track: #3d3115; --critical-track: #3f1d1d; --grey-track: #2a2a2a;
+    --good-text: #53c556;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 24px;
+         background: var(--surface-1); border-bottom: 1px solid var(--hairline); }
+header h1 { font-size: 17px; margin: 0; font-weight: 650; }
+header .sub { color: var(--text-secondary); font-size: 12px; }
+nav a { color: var(--text-secondary); text-decoration: none; margin-right: 14px; font-weight: 550; }
+nav a.on { color: var(--text-primary); }
+main { padding: 20px 24px 48px; max-width: 1320px; }
+h2 { font-size: 15px; margin: 28px 0 10px; font-weight: 650; }
+h2 .hint { font-weight: 400; color: var(--text-secondary); font-size: 12px; margin-left: 8px; }
+.panel { background: var(--surface-1); border: 1px solid var(--hairline); border-radius: 10px; }
+.sim { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--text-secondary);
+       border: 1px dashed var(--axis); border-radius: 8px; padding: 6px 10px; }
+.sim form { margin: 0; }
+button { font: inherit; font-size: 12px; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--axis);
+         background: var(--surface-1); color: var(--text-primary); cursor: pointer; }
+button:hover { border-color: var(--text-secondary); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.tile { padding: 14px 16px; }
+.tile .label { font-size: 13px; color: var(--text-secondary); display: flex; justify-content: space-between; gap: 8px; }
+.tile .value { font-size: 30px; font-weight: 600; margin: 4px 0 2px; }
+.tile .meta { font-size: 12px; color: var(--text-secondary); }
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 1px 8px 1px 6px;
+        border-radius: 999px; border: 1px solid var(--hairline); color: var(--text-primary); white-space: nowrap; }
+.pill .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.rag-Green .dot { background: var(--good); } .rag-Amber .dot { background: var(--warning); }
+.rag-Red .dot { background: var(--critical); } .rag-Grey .dot { background: var(--deemph); }
+.meter { height: 8px; border-radius: 999px; margin: 10px 0 4px; overflow: hidden; }
+.meter > span { display: block; height: 100%; border-radius: 999px; }
+.m-Green { background: var(--good-track); } .m-Green > span { background: var(--good); }
+.m-Amber { background: var(--warning-track); } .m-Amber > span { background: var(--warning); }
+.m-Red { background: var(--critical-track); } .m-Red > span { background: var(--critical); }
+.m-Grey { background: var(--grey-track); }
+svg.spark { display: block; margin-top: 8px; overflow: visible; }
+svg.spark polyline { fill: none; stroke: var(--deemph); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+svg.spark line.target { stroke: var(--axis); stroke-width: 1; stroke-dasharray: 3 3; }
+svg.spark circle.hit { fill: transparent; }
+svg.spark circle.hit:hover { fill: var(--deemph); fill-opacity: .25; }
+svg.spark circle.last { fill: var(--accent); stroke: var(--surface-1); stroke-width: 2; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; font-weight: 600; color: var(--text-secondary); font-size: 12px; padding: 8px 12px;
+     border-bottom: 1px solid var(--grid); }
+td { padding: 7px 12px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+code, .id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 4px;
+       border: 1px solid var(--hairline); margin-right: 4px; }
+.muted { color: var(--text-secondary); }
+.err { color: var(--critical); font-weight: 600; }
+.empty { padding: 16px; color: var(--text-secondary); }
+nav .count { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent);
+             color: #fff; font-size: 11px; text-align: center; }
+.banner { background: var(--critical-track); border: 1px solid var(--critical); border-radius: 8px; padding: 8px 12px; font-weight: 600; }
+.ok { color: var(--good-text); font-weight: 600; }
+.tier { font-family: ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 700; padding: 0 5px; border-radius: 4px;
+        border: 1px solid var(--axis); }
+.fact { border-bottom: 1px dotted var(--text-secondary); font-variant-numeric: tabular-nums; font-weight: 600; cursor: help; }
+.ev { margin-top: 4px; font-size: 12px; } .ev summary { color: var(--text-secondary); cursor: pointer; }
+.ev ul { margin: 4px 0 0; padding-left: 18px; } .ev li { margin: 2px 0; }
+.box { padding: 14px 16px; margin-bottom: 12px; }
+.kv { font-size: 12px; color: var(--text-secondary); }
+input[type=text] { font: inherit; font-size: 12px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--axis);
+                   background: var(--surface-1); color: var(--text-primary); }
+form.inline { display: inline-flex; gap: 6px; align-items: center; margin: 0; flex-wrap: wrap; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.danger { border-color: var(--critical); color: var(--critical); }
+</style>
+</head>
+<body class="viz-root">
+<header>
+  <div>
+    <h1>Service Delivery Ops</h1>
+    <div class="sub">Fictional marketplace · synthetic data · all systems simulated</div>
+  </div>
+  {% set a = active|default("overview") %}
+  <nav>{% block nav %}<a {% if a == "overview" %}class="on"{% endif %} href="/">Overview</a>{% block nav_extra %}{% endblock %}<a {% if a == "queue" %}class="on"{% endif %} href="/queue">Approvals{% if pending_n %} <span class="count">{{ pending_n }}</span>{% endif %}</a><a {% if a == "policies" %}class="on"{% endif %} href="/policies">Policies</a><a {% if a == "experiments" %}class="on"{% endif %} href="/experiments">Experiments</a><a {% if a == "effectiveness" %}class="on"{% endif %} href="/effectiveness">Effectiveness</a><a {% if a == "retention" %}class="on"{% endif %} href="/retention">Retention</a><a {% if a == "wbr" %}class="on"{% endif %} href="/wbr">Weekly review</a><a {% if a == "audit" %}class="on"{% endif %} href="/audit">Audit log</a>{% endblock %}</nav>
+  {% block header_right %}{% endblock %}
+</header>
+<main>
+{% if kill_switch %}<p class="banner">Kill switch is ON: no action executes and no policy runs until a named person turns it off on the <a href="/policies">Policies</a> page.</p>{% endif %}
+{% block main %}{% endblock %}</main>
+</body>
+</html>

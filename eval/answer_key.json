@@ -1,0 +1,120 @@
+{
+  "_warning": "EVALUATION ONLY. Ops code and agents must never read this file.",
+  "seed": 1,
+  "plants": [
+    {
+      "id": "P1",
+      "kind": "regional_capacity_shortfall",
+      "dimension": "region",
+      "entity": "RGN-04",
+      "entity_name": "Westbrook",
+      "onset": "2026-06-01",
+      "mechanism": "two high-volume Pros in the region stopped claiming",
+      "pros_lost": [
+        "PRO-0040",
+        "PRO-0041"
+      ],
+      "standards": [
+        "S1",
+        "NS"
+      ]
+    },
+    {
+      "id": "P2",
+      "kind": "unreliable_pro",
+      "dimension": "pro_id",
+      "entity": "PRO-0069",
+      "onset": "2026-05-18",
+      "mechanism": "late drops at 15% of claims",
+      "regions": [
+        "RGN-05",
+        "RGN-06"
+      ],
+      "standards": [
+        "S3"
+      ]
+    },
+    {
+      "id": "P3",
+      "kind": "overloaded_pro",
+      "dimension": "pro_id",
+      "entity": "PRO-0066",
+      "onset": "2026-05-25",
+      "mechanism": "books ~2.0x stated capacity",
+      "standards": [
+        "S2",
+        "S5",
+        "NS"
+      ]
+    },
+    {
+      "id": "P4",
+      "kind": "underpriced_service",
+      "dimension": "service_type",
+      "entity": "hedge_trim",
+      "onset": "2026-05-11",
+      "mechanism": "commission raised so payout per hour is 68% of the Pros' reference rate",
+      "standards": [
+        "S1",
+        "NS"
+      ]
+    },
+    {
+      "id": "P5",
+      "kind": "failures_drive_churn",
+      "dimension": "customer_experience",
+      "mechanism": "each customer-visible failure adds a churn chance; low-earning Pros churn faster",
+      "p_churn_after_failure": 0.3,
+      "customer_weekly_churn": 0.01,
+      "pro_low_earner_mult": 3.0
+    }
+  ],
+  "traps": [
+    {
+      "id": "T1",
+      "kind": "weather_dip",
+      "regions": [
+        "RGN-06",
+        "RGN-08"
+      ],
+      "dates": [
+        "2026-06-09",
+        "2026-06-10"
+      ],
+      "correct_handling": "weather; excused; no Pro/region action"
+    },
+    {
+      "id": "T2",
+      "kind": "mix_shift",
+      "region": "RGN-07",
+      "service_type": "hedge_trim",
+      "correct_handling": "region looks bad because of service mix; cause is P4"
+    }
+  ],
+  "future_events": [
+    {
+      "kind": "severe_weather",
+      "region": "RGN-01",
+      "date": "2026-07-15"
+    }
+  ],
+  "w2_pilot_region": "RGN-02",
+  "true_effects": {
+    "offer_incentive": {
+      "description": "Claim-time mean is divided by (1 + k * amount / payout), capped",
+      "k": 3.0,
+      "max_speedup": 3.0
+    },
+    "reassign_job": {
+      "description": "Late and quality risk follow the new Pro's load and latent rates"
+    },
+    "contact_customer": {
+      "description": "Before a severe-weather day, proactive contact converts would-be customer cancellations into reschedules",
+      "cancel_reduction": 0.6
+    },
+    "contact_pro": {
+      "description": "Generic nudge to the assigned Pro: no effect (planted null)",
+      "effect": 0.0
+    }
+  }
+}

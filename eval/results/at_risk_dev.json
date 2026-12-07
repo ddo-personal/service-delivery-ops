@@ -1,0 +1,1076 @@
+{
+  "scorer": "at_risk",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "holdout": false,
+  "run_at": "2026-12-07T12:51:20Z",
+  "as_of": "2026-07-06T07:00:00",
+  "follow_days": 14,
+  "summary": {
+    "base_failure_rate": 0.09553646174072905,
+    "all_rules": {
+      "precision": 0.29000992080436716,
+      "recall": 0.3594239945832837,
+      "lift": 3.0810526833539513,
+      "flagged": 45.95
+    },
+    "claim_only_R1": {
+      "precision": 0.6266910866910866,
+      "recall": 0.12277999607274317,
+      "lift": 6.5993559269489115,
+      "flagged": 6.85
+    },
+    "R2": {
+      "precision": 0.280607440834011,
+      "recall": 0.21114117938038426,
+      "lift": 3.0682046897190993,
+      "flagged": 28.4
+    },
+    "R3": {
+      "precision": 0.11917015732805206,
+      "recall": 0.04091057872522241,
+      "lift": 1.2127591746008908,
+      "flagged": 12.75
+    },
+    "R4": {
+      "precision": 0.9508158508158508,
+      "recall": 0.08237132896072753,
+      "lift": 9.925545500160553,
+      "flagged": 3.5
+    },
+    "W1_watch": {
+      "precision": null,
+      "recall": 0.0,
+      "lift": null,
+      "flagged": 0.0
+    },
+    "pooled": {
+      "all_rules": {
+        "precision": 0.2927094668117519,
+        "recall": 0.3635135135135135
+      },
+      "claim_only_R1": {
+        "precision": 0.6861313868613139,
+        "recall": 0.12702702702702703
+      },
+      "R2": {
+        "precision": 0.26936619718309857,
+        "recall": 0.20675675675675675
+      },
+      "R3": {
+        "precision": 0.12941176470588237,
+        "recall": 0.0445945945945946
+      },
+      "R4": {
+        "precision": 0.9285714285714286,
+        "recall": 0.08783783783783784
+      },
+      "W1_watch": {
+        "precision": null,
+        "recall": 0.0
+      }
+    }
+  },
+  "per_seed": {
+    "1": {
+      "population": 407,
+      "judged": 403,
+      "failed": 43,
+      "base_failure_rate": 0.10669975186104218,
+      "not_judged": 4,
+      "all_rules": {
+        "flagged": 46,
+        "true_positives": 11,
+        "precision": 0.2391304347826087,
+        "recall": 0.2558139534883721,
+        "lift": 2.2411526794742165
+      },
+      "claim_only_R1": {
+        "flagged": 5,
+        "true_positives": 2,
+        "precision": 0.4,
+        "recall": 0.046511627906976744,
+        "lift": 3.748837209302326
+      },
+      "R2": {
+        "flagged": 27,
+        "true_positives": 6,
+        "precision": 0.2222222222222222,
+        "recall": 0.13953488372093023,
+        "lift": 2.082687338501292
+      },
+      "R3": {
+        "flagged": 14,
+        "true_positives": 3,
+        "precision": 0.21428571428571427,
+        "recall": 0.06976744186046512,
+        "lift": 2.0083056478405314
+      },
+      "R4": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "2": {
+      "population": 362,
+      "judged": 361,
+      "failed": 40,
+      "base_failure_rate": 0.11080332409972299,
+      "not_judged": 1,
+      "all_rules": {
+        "flagged": 60,
+        "true_positives": 20,
+        "precision": 0.3333333333333333,
+        "recall": 0.5,
+        "lift": 3.0083333333333333
+      },
+      "claim_only_R1": {
+        "flagged": 13,
+        "true_positives": 9,
+        "precision": 0.6923076923076923,
+        "recall": 0.225,
+        "lift": 6.2480769230769235
+      },
+      "R2": {
+        "flagged": 33,
+        "true_positives": 9,
+        "precision": 0.2727272727272727,
+        "recall": 0.225,
+        "lift": 2.4613636363636364
+      },
+      "R3": {
+        "flagged": 14,
+        "true_positives": 2,
+        "precision": 0.14285714285714285,
+        "recall": 0.05,
+        "lift": 1.2892857142857141
+      },
+      "R4": {
+        "flagged": 11,
+        "true_positives": 8,
+        "precision": 0.7272727272727273,
+        "recall": 0.2,
+        "lift": 6.563636363636364
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "3": {
+      "population": 389,
+      "judged": 384,
+      "failed": 34,
+      "base_failure_rate": 0.08854166666666667,
+      "not_judged": 5,
+      "all_rules": {
+        "flagged": 42,
+        "true_positives": 15,
+        "precision": 0.35714285714285715,
+        "recall": 0.4411764705882353,
+        "lift": 4.033613445378151
+      },
+      "claim_only_R1": {
+        "flagged": 5,
+        "true_positives": 5,
+        "precision": 1.0,
+        "recall": 0.14705882352941177,
+        "lift": 11.294117647058822
+      },
+      "R2": {
+        "flagged": 32,
+        "true_positives": 10,
+        "precision": 0.3125,
+        "recall": 0.29411764705882354,
+        "lift": 3.5294117647058822
+      },
+      "R3": {
+        "flagged": 13,
+        "true_positives": 2,
+        "precision": 0.15384615384615385,
+        "recall": 0.058823529411764705,
+        "lift": 1.737556561085973
+      },
+      "R4": {
+        "flagged": 4,
+        "true_positives": 4,
+        "precision": 1.0,
+        "recall": 0.11764705882352941,
+        "lift": 11.294117647058822
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "4": {
+      "population": 383,
+      "judged": 383,
+      "failed": 35,
+      "base_failure_rate": 0.09138381201044386,
+      "not_judged": 0,
+      "all_rules": {
+        "flagged": 38,
+        "true_positives": 6,
+        "precision": 0.15789473684210525,
+        "recall": 0.17142857142857143,
+        "lift": 1.7278195488721804
+      },
+      "claim_only_R1": {
+        "flagged": 2,
+        "true_positives": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "lift": 0.0
+      },
+      "R2": {
+        "flagged": 28,
+        "true_positives": 5,
+        "precision": 0.17857142857142858,
+        "recall": 0.14285714285714285,
+        "lift": 1.9540816326530612
+      },
+      "R3": {
+        "flagged": 8,
+        "true_positives": 1,
+        "precision": 0.125,
+        "recall": 0.02857142857142857,
+        "lift": 1.3678571428571429
+      },
+      "R4": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "5": {
+      "population": 394,
+      "judged": 389,
+      "failed": 40,
+      "base_failure_rate": 0.10282776349614396,
+      "not_judged": 5,
+      "all_rules": {
+        "flagged": 54,
+        "true_positives": 17,
+        "precision": 0.3148148148148148,
+        "recall": 0.425,
+        "lift": 3.0615740740740742
+      },
+      "claim_only_R1": {
+        "flagged": 9,
+        "true_positives": 8,
+        "precision": 0.8888888888888888,
+        "recall": 0.2,
+        "lift": 8.644444444444444
+      },
+      "R2": {
+        "flagged": 32,
+        "true_positives": 7,
+        "precision": 0.21875,
+        "recall": 0.175,
+        "lift": 2.12734375
+      },
+      "R3": {
+        "flagged": 13,
+        "true_positives": 2,
+        "precision": 0.15384615384615385,
+        "recall": 0.05,
+        "lift": 1.4961538461538462
+      },
+      "R4": {
+        "flagged": 6,
+        "true_positives": 5,
+        "precision": 0.8333333333333334,
+        "recall": 0.125,
+        "lift": 8.104166666666666
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "6": {
+      "population": 439,
+      "judged": 438,
+      "failed": 35,
+      "base_failure_rate": 0.07990867579908675,
+      "not_judged": 1,
+      "all_rules": {
+        "flagged": 33,
+        "true_positives": 11,
+        "precision": 0.3333333333333333,
+        "recall": 0.3142857142857143,
+        "lift": 4.171428571428572
+      },
+      "claim_only_R1": {
+        "flagged": 6,
+        "true_positives": 3,
+        "precision": 0.5,
+        "recall": 0.08571428571428572,
+        "lift": 6.257142857142857
+      },
+      "R2": {
+        "flagged": 16,
+        "true_positives": 7,
+        "precision": 0.4375,
+        "recall": 0.2,
+        "lift": 5.4750000000000005
+      },
+      "R3": {
+        "flagged": 12,
+        "true_positives": 2,
+        "precision": 0.16666666666666666,
+        "recall": 0.05714285714285714,
+        "lift": 2.085714285714286
+      },
+      "R4": {
+        "flagged": 1,
+        "true_positives": 1,
+        "precision": 1.0,
+        "recall": 0.02857142857142857,
+        "lift": 12.514285714285714
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "7": {
+      "population": 353,
+      "judged": 348,
+      "failed": 38,
+      "base_failure_rate": 0.10919540229885058,
+      "not_judged": 5,
+      "all_rules": {
+        "flagged": 49,
+        "true_positives": 13,
+        "precision": 0.2653061224489796,
+        "recall": 0.34210526315789475,
+        "lift": 2.4296455424274974
+      },
+      "claim_only_R1": {
+        "flagged": 9,
+        "true_positives": 8,
+        "precision": 0.8888888888888888,
+        "recall": 0.21052631578947367,
+        "lift": 8.140350877192981
+      },
+      "R2": {
+        "flagged": 32,
+        "true_positives": 4,
+        "precision": 0.125,
+        "recall": 0.10526315789473684,
+        "lift": 1.144736842105263
+      },
+      "R3": {
+        "flagged": 18,
+        "true_positives": 2,
+        "precision": 0.1111111111111111,
+        "recall": 0.05263157894736842,
+        "lift": 1.0175438596491226
+      },
+      "R4": {
+        "flagged": 6,
+        "true_positives": 6,
+        "precision": 1.0,
+        "recall": 0.15789473684210525,
+        "lift": 9.157894736842104
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "8": {
+      "population": 375,
+      "judged": 372,
+      "failed": 41,
+      "base_failure_rate": 0.11021505376344086,
+      "not_judged": 3,
+      "all_rules": {
+        "flagged": 37,
+        "true_positives": 13,
+        "precision": 0.35135135135135137,
+        "recall": 0.3170731707317073,
+        "lift": 3.1878707976268954
+      },
+      "claim_only_R1": {
+        "flagged": 8,
+        "true_positives": 5,
+        "precision": 0.625,
+        "recall": 0.12195121951219512,
+        "lift": 5.670731707317073
+      },
+      "R2": {
+        "flagged": 23,
+        "true_positives": 8,
+        "precision": 0.34782608695652173,
+        "recall": 0.1951219512195122,
+        "lift": 3.155885471898197
+      },
+      "R3": {
+        "flagged": 6,
+        "true_positives": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "lift": 0.0
+      },
+      "R4": {
+        "flagged": 4,
+        "true_positives": 4,
+        "precision": 1.0,
+        "recall": 0.0975609756097561,
+        "lift": 9.073170731707316
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "9": {
+      "population": 376,
+      "judged": 372,
+      "failed": 34,
+      "base_failure_rate": 0.0913978494623656,
+      "not_judged": 4,
+      "all_rules": {
+        "flagged": 41,
+        "true_positives": 13,
+        "precision": 0.3170731707317073,
+        "recall": 0.38235294117647056,
+        "lift": 3.4691535150645625
+      },
+      "claim_only_R1": {
+        "flagged": 6,
+        "true_positives": 4,
+        "precision": 0.6666666666666666,
+        "recall": 0.11764705882352941,
+        "lift": 7.294117647058823
+      },
+      "R2": {
+        "flagged": 35,
+        "true_positives": 9,
+        "precision": 0.2571428571428571,
+        "recall": 0.2647058823529412,
+        "lift": 2.8134453781512603
+      },
+      "R3": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      },
+      "R4": {
+        "flagged": 1,
+        "true_positives": 1,
+        "precision": 1.0,
+        "recall": 0.029411764705882353,
+        "lift": 10.941176470588236
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "10": {
+      "population": 395,
+      "judged": 392,
+      "failed": 36,
+      "base_failure_rate": 0.09183673469387756,
+      "not_judged": 3,
+      "all_rules": {
+        "flagged": 35,
+        "true_positives": 16,
+        "precision": 0.45714285714285713,
+        "recall": 0.4444444444444444,
+        "lift": 4.977777777777777
+      },
+      "claim_only_R1": {
+        "flagged": 5,
+        "true_positives": 4,
+        "precision": 0.8,
+        "recall": 0.1111111111111111,
+        "lift": 8.71111111111111
+      },
+      "R2": {
+        "flagged": 24,
+        "true_positives": 10,
+        "precision": 0.4166666666666667,
+        "recall": 0.2777777777777778,
+        "lift": 4.537037037037037
+      },
+      "R3": {
+        "flagged": 12,
+        "true_positives": 6,
+        "precision": 0.5,
+        "recall": 0.16666666666666666,
+        "lift": 5.444444444444444
+      },
+      "R4": {
+        "flagged": 4,
+        "true_positives": 4,
+        "precision": 1.0,
+        "recall": 0.1111111111111111,
+        "lift": 10.888888888888888
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "11": {
+      "population": 390,
+      "judged": 385,
+      "failed": 37,
+      "base_failure_rate": 0.09610389610389611,
+      "not_judged": 5,
+      "all_rules": {
+        "flagged": 43,
+        "true_positives": 12,
+        "precision": 0.27906976744186046,
+        "recall": 0.32432432432432434,
+        "lift": 2.903834066624764
+      },
+      "claim_only_R1": {
+        "flagged": 5,
+        "true_positives": 2,
+        "precision": 0.4,
+        "recall": 0.05405405405405406,
+        "lift": 4.162162162162162
+      },
+      "R2": {
+        "flagged": 29,
+        "true_positives": 10,
+        "precision": 0.3448275862068966,
+        "recall": 0.2702702702702703,
+        "lift": 3.5880708294501398
+      },
+      "R3": {
+        "flagged": 9,
+        "true_positives": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "lift": 0.0
+      },
+      "R4": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "12": {
+      "population": 407,
+      "judged": 402,
+      "failed": 29,
+      "base_failure_rate": 0.07213930348258707,
+      "not_judged": 5,
+      "all_rules": {
+        "flagged": 60,
+        "true_positives": 14,
+        "precision": 0.23333333333333334,
+        "recall": 0.4827586206896552,
+        "lift": 3.2344827586206897
+      },
+      "claim_only_R1": {
+        "flagged": 8,
+        "true_positives": 7,
+        "precision": 0.875,
+        "recall": 0.2413793103448276,
+        "lift": 12.129310344827585
+      },
+      "R2": {
+        "flagged": 41,
+        "true_positives": 6,
+        "precision": 0.14634146341463414,
+        "recall": 0.20689655172413793,
+        "lift": 2.0285954583683767
+      },
+      "R3": {
+        "flagged": 11,
+        "true_positives": 1,
+        "precision": 0.09090909090909091,
+        "recall": 0.034482758620689655,
+        "lift": 1.2601880877742946
+      },
+      "R4": {
+        "flagged": 5,
+        "true_positives": 5,
+        "precision": 1.0,
+        "recall": 0.1724137931034483,
+        "lift": 13.86206896551724
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "13": {
+      "population": 362,
+      "judged": 359,
+      "failed": 26,
+      "base_failure_rate": 0.07242339832869081,
+      "not_judged": 3,
+      "all_rules": {
+        "flagged": 29,
+        "true_positives": 7,
+        "precision": 0.2413793103448276,
+        "recall": 0.2692307692307692,
+        "lift": 3.3328912466843503
+      },
+      "claim_only_R1": {
+        "flagged": 3,
+        "true_positives": 1,
+        "precision": 0.3333333333333333,
+        "recall": 0.038461538461538464,
+        "lift": 4.602564102564102
+      },
+      "R2": {
+        "flagged": 17,
+        "true_positives": 6,
+        "precision": 0.35294117647058826,
+        "recall": 0.23076923076923078,
+        "lift": 4.873303167420815
+      },
+      "R3": {
+        "flagged": 9,
+        "true_positives": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "lift": 0.0
+      },
+      "R4": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "14": {
+      "population": 413,
+      "judged": 411,
+      "failed": 37,
+      "base_failure_rate": 0.09002433090024331,
+      "not_judged": 2,
+      "all_rules": {
+        "flagged": 56,
+        "true_positives": 17,
+        "precision": 0.30357142857142855,
+        "recall": 0.4594594594594595,
+        "lift": 3.3721042471042466
+      },
+      "claim_only_R1": {
+        "flagged": 10,
+        "true_positives": 7,
+        "precision": 0.7,
+        "recall": 0.1891891891891892,
+        "lift": 7.775675675675675
+      },
+      "R2": {
+        "flagged": 33,
+        "true_positives": 10,
+        "precision": 0.30303030303030304,
+        "recall": 0.2702702702702703,
+        "lift": 3.366093366093366
+      },
+      "R3": {
+        "flagged": 13,
+        "true_positives": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "lift": 0.0
+      },
+      "R4": {
+        "flagged": 5,
+        "true_positives": 4,
+        "precision": 0.8,
+        "recall": 0.10810810810810811,
+        "lift": 8.886486486486486
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "15": {
+      "population": 406,
+      "judged": 400,
+      "failed": 36,
+      "base_failure_rate": 0.09,
+      "not_judged": 6,
+      "all_rules": {
+        "flagged": 53,
+        "true_positives": 16,
+        "precision": 0.3018867924528302,
+        "recall": 0.4444444444444444,
+        "lift": 3.3542976939203353
+      },
+      "claim_only_R1": {
+        "flagged": 13,
+        "true_positives": 9,
+        "precision": 0.6923076923076923,
+        "recall": 0.25,
+        "lift": 7.6923076923076925
+      },
+      "R2": {
+        "flagged": 29,
+        "true_positives": 7,
+        "precision": 0.2413793103448276,
+        "recall": 0.19444444444444445,
+        "lift": 2.6819923371647514
+      },
+      "R3": {
+        "flagged": 11,
+        "true_positives": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "lift": 0.0
+      },
+      "R4": {
+        "flagged": 7,
+        "true_positives": 7,
+        "precision": 1.0,
+        "recall": 0.19444444444444445,
+        "lift": 11.11111111111111
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "16": {
+      "population": 402,
+      "judged": 401,
+      "failed": 23,
+      "base_failure_rate": 0.057356608478802994,
+      "not_judged": 1,
+      "all_rules": {
+        "flagged": 39,
+        "true_positives": 7,
+        "precision": 0.1794871794871795,
+        "recall": 0.30434782608695654,
+        "lift": 3.129319955406912
+      },
+      "claim_only_R1": {
+        "flagged": 3,
+        "true_positives": 1,
+        "precision": 0.3333333333333333,
+        "recall": 0.043478260869565216,
+        "lift": 5.81159420289855
+      },
+      "R2": {
+        "flagged": 21,
+        "true_positives": 6,
+        "precision": 0.2857142857142857,
+        "recall": 0.2608695652173913,
+        "lift": 4.981366459627329
+      },
+      "R3": {
+        "flagged": 15,
+        "true_positives": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "lift": 0.0
+      },
+      "R4": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "17": {
+      "population": 381,
+      "judged": 375,
+      "failed": 38,
+      "base_failure_rate": 0.10133333333333333,
+      "not_judged": 6,
+      "all_rules": {
+        "flagged": 50,
+        "true_positives": 12,
+        "precision": 0.24,
+        "recall": 0.3157894736842105,
+        "lift": 2.3684210526315788
+      },
+      "claim_only_R1": {
+        "flagged": 7,
+        "true_positives": 4,
+        "precision": 0.5714285714285714,
+        "recall": 0.10526315789473684,
+        "lift": 5.639097744360902
+      },
+      "R2": {
+        "flagged": 24,
+        "true_positives": 7,
+        "precision": 0.2916666666666667,
+        "recall": 0.18421052631578946,
+        "lift": 2.8782894736842106
+      },
+      "R3": {
+        "flagged": 22,
+        "true_positives": 1,
+        "precision": 0.045454545454545456,
+        "recall": 0.02631578947368421,
+        "lift": 0.44856459330143544
+      },
+      "R4": {
+        "flagged": 4,
+        "true_positives": 4,
+        "precision": 1.0,
+        "recall": 0.10526315789473684,
+        "lift": 9.868421052631579
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "18": {
+      "population": 409,
+      "judged": 407,
+      "failed": 42,
+      "base_failure_rate": 0.10319410319410319,
+      "not_judged": 2,
+      "all_rules": {
+        "flagged": 43,
+        "true_positives": 14,
+        "precision": 0.32558139534883723,
+        "recall": 0.3333333333333333,
+        "lift": 3.1550387596899228
+      },
+      "claim_only_R1": {
+        "flagged": 1,
+        "true_positives": 1,
+        "precision": 1.0,
+        "recall": 0.023809523809523808,
+        "lift": 9.690476190476192
+      },
+      "R2": {
+        "flagged": 29,
+        "true_positives": 12,
+        "precision": 0.41379310344827586,
+        "recall": 0.2857142857142857,
+        "lift": 4.009852216748769
+      },
+      "R3": {
+        "flagged": 13,
+        "true_positives": 1,
+        "precision": 0.07692307692307693,
+        "recall": 0.023809523809523808,
+        "lift": 0.7454212454212455
+      },
+      "R4": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "19": {
+      "population": 375,
+      "judged": 369,
+      "failed": 36,
+      "base_failure_rate": 0.0975609756097561,
+      "not_judged": 6,
+      "all_rules": {
+        "flagged": 40,
+        "true_positives": 7,
+        "precision": 0.175,
+        "recall": 0.19444444444444445,
+        "lift": 1.7937499999999997
+      },
+      "claim_only_R1": {
+        "flagged": 6,
+        "true_positives": 1,
+        "precision": 0.16666666666666666,
+        "recall": 0.027777777777777776,
+        "lift": 1.7083333333333333
+      },
+      "R2": {
+        "flagged": 31,
+        "true_positives": 6,
+        "precision": 0.1935483870967742,
+        "recall": 0.16666666666666666,
+        "lift": 1.9838709677419353
+      },
+      "R3": {
+        "flagged": 12,
+        "true_positives": 3,
+        "precision": 0.25,
+        "recall": 0.08333333333333333,
+        "lift": 2.5625
+      },
+      "R4": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "20": {
+      "population": 409,
+      "judged": 406,
+      "failed": 60,
+      "base_failure_rate": 0.1477832512315271,
+      "not_judged": 3,
+      "all_rules": {
+        "flagged": 71,
+        "true_positives": 28,
+        "precision": 0.39436619718309857,
+        "recall": 0.4666666666666667,
+        "lift": 2.668544600938967
+      },
+      "claim_only_R1": {
+        "flagged": 13,
+        "true_positives": 13,
+        "precision": 1.0,
+        "recall": 0.21666666666666667,
+        "lift": 6.766666666666666
+      },
+      "R2": {
+        "flagged": 32,
+        "true_positives": 8,
+        "precision": 0.25,
+        "recall": 0.13333333333333333,
+        "lift": 1.6916666666666664
+      },
+      "R3": {
+        "flagged": 30,
+        "true_positives": 7,
+        "precision": 0.23333333333333334,
+        "recall": 0.11666666666666667,
+        "lift": 1.5788888888888888
+      },
+      "R4": {
+        "flagged": 12,
+        "true_positives": 12,
+        "precision": 1.0,
+        "recall": 0.2,
+        "lift": 6.766666666666666
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    }
+  }
+}

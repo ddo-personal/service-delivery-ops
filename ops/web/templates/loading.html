@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block main %}
+<p>Syncing from the marketplace API… this page refreshes itself.</p>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+<script>setTimeout(() => location.reload(), 1500)</script>
+{% endblock %}

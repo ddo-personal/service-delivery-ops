@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Analysis · {{ fid }}{% endblock %}
+{% block nav_extra %}<a class="on" href="/analysis/{{ fid }}">Analysis</a>{% endblock %}
+{% block header_right %}
+<div class="sim" title="Simulator control, demo only.">Simulated now: <strong>{{ now }}</strong></div>
+{% if res and res.status == "running" %}<meta http-equiv="refresh" content="3">{% endif %}
+{% endblock %}
+{% macro said(item) -%}
+{% for s in item.segments %}{% if s.fact %}<span class="fact" title="{{ s.title }}">{{ s.text }}</span>{% else %}{{ s.text }}{% endif %}{% endfor %}
+{%- endmacro %}
+{% macro evidence(item) -%}
+{% if item.facts %}<details class="ev"><summary>Evidence ({{ item.facts|length }})</summary><ul>
+{% for f in item.facts %}<li><code>{{ f.id }}</code> <strong>{{ f.display }}</strong> {{ f.label }}
+  <span class="muted">· {{ f.source.service }} <code>{{ f.source.endpoint }}</code>{% if f.source.query %} <code>{{ f.source.query|tojson }}</code>{% endif %} · as of {{ f.source.as_of }}{% if f.sample_ids %} · e.g. {{ f.sample_ids[:3]|join(", ") }}{% endif %}</span></li>
+{% endfor %}</ul></details>{% endif %}
+{%- endmacro %}
+{% block main %}
+<style>
+.fact { border-bottom: 1px dotted var(--text-secondary); font-variant-numeric: tabular-nums; font-weight: 600; cursor: help; }
+.ev { margin-top: 4px; font-size: 12px; } .ev summary { color: var(--text-secondary); cursor: pointer; }
+.ev ul { margin: 4px 0 0; padding-left: 18px; } .ev li { margin: 2px 0; }
+.box { padding: 14px 16px; margin-bottom: 12px; }
+.st-accepted .dot, .st-supported .dot { background: var(--good); }
+.st-dropped .dot, .st-error .dot, .st-refused .dot { background: var(--critical); }
+.st-rejected .dot { background: var(--deemph); } .st-inconclusive .dot, .st-running .dot { background: var(--warning); }
+.kv { font-size: 12px; color: var(--text-secondary); }
+.rc { font-size: 15px; }
+pre.errs { white-space: pre-wrap; font-size: 12px; margin: 4px 0 0; }
+</style>
+
+<h2>Finding <span class="hint">from the Monitoring agent</span></h2>
+<div class="panel box">
+{% if finding %}
+  <div><strong>{{ finding.standard }}</strong> ·
+    {% if finding.detector == "level_shift" %}all jobs (level shift){% else %}{{ finding.dimension }} = <span class="id">{{ finding.slice }}</span>{% endif %}
+    · miss rate <strong>{{ fmt(finding.miss_rate, "rate") }}</strong> vs {{ fmt(finding.rest_miss_rate, "rate") }}
+    {{ "before onset" if finding.detector == "level_shift" else "for other jobs" }}
+    · {{ fmt(finding.ratio, "ratio") }} · {{ fmt(finding.n, "count") }} jobs judged
+    {% if finding.onset %}· onset week of {{ finding.onset.onset_week_start }}{% endif %}</div>
+  <div class="kv id">{{ fid }}</div>
+{% else %}
+  <div class="muted">This finding is not in the current monitoring output (the simulated clock may have moved). A recorded analysis may still be shown below.</div>
+{% endif %}
+</div>
+
+<h2>Root-cause analysis <span class="hint">Analysis agent · every number is computed by code and cited · recommendations need human approval</span></h2>
+<div class="panel box">
+  <form method="post" action="/analysis/{{ fid }}/run" style="display:flex;gap:12px;align-items:center;margin:0">
+    {% if mode == "demo" %}<button>Replay recorded analysis</button>
+      <span class="kv">Demo mode: replays a recorded run (no API calls, no cost). Live runs: <code>AGENT_MODE=live</code>.</span>
+    {% elif mode == "fake" %}<button>Run offline stand-in</button>
+      <span class="kv">Fake mode: a scripted stand-in exercises tools and verifier; no model call.</span>
+    {% else %}<button {% if res and res.status == "running" %}disabled{% endif %}>Run with Claude (uses Console credits)</button>
+      <span class="kv">Live mode: <code>{{ settings.model }}</code>, effort {{ settings.effort }}, up to {{ settings.max_tool_rounds }} rounds; the run is recorded.</span>
+    {% endif %}
+  </form>
+</div>
+
+{% if res and res.status == "running" %}
+<div class="panel box"><span class="pill st-running"><span class="dot"></span>running</span> <span class="muted">Claude is investigating with tools; this page refreshes.</span></div>
+{% elif res %}
+<div class="panel box">
+  <span class="pill st-{{ res.status }}"><span class="dot" aria-hidden="true"></span>{{ res.status }}</span>
+  <span class="kv">
+    {% if res.replayed %}Replayed from recording · {% endif %}
+    model {{ (res.models_used or [])|join(", ") }} · data as of {{ res.as_of }} · run at {{ res.recorded_at }}
+    · {{ (res.tool_calls or [])|length }} tool calls · {{ (res.drafts or [])|length }} draft(s) verified
+    {% if res.usage %}· {{ "{:,}".format(res.usage.input_tokens + res.usage.get("cache_read_input_tokens", 0) + res.usage.get("cache_creation_input_tokens", 0)) }} in / {{ "{:,}".format(res.usage.output_tokens) }} out tokens{% endif %}
+    {% if res.cost_usd is not none %}· est. {{ fmt(res.cost_usd, "usd") }}{% endif %}
+  </span>
+  {% if res.error %}<p class="err">{{ res.error }}</p>{% endif %}
+</div>
+
+{% if view and view.summary %}
+<div class="panel box">
+  <div>{{ said(view.summary) }}</div>{{ evidence(view.summary) }}
+</div>
+
+<div class="panel box">
+  <div class="kv">Root cause · {{ view.root_cause.category }} · {{ view.root_cause.confidence }} confidence · <strong>{{ view.root_cause.evidence_type }}</strong> (not a randomized test)</div>
+  <div class="rc">{{ said(view.root_cause) }}</div>{{ evidence(view.root_cause) }}
+</div>
+
+<h2>Hypotheses tested</h2>
+<div class="panel">
+<table>
+  <tr><th>Status</th><th>Hypothesis</th><th>Category</th></tr>
+  {% for h in view.hypotheses %}
+  <tr><td><span class="pill st-{{ h.status }}"><span class="dot" aria-hidden="true"></span>{{ h.status }}</span></td>
+      <td><span class="id muted">{{ h.id }}</span> {{ said(h) }}{{ evidence(h) }}</td><td>{{ h.category }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+
+<h2>Recommendations <span class="hint">playbook actions · nothing executes without human approval</span></h2>
+<div class="panel">
+<table>
+  <tr><th>Action</th><th>Target</th><th>Priority</th><th>Why</th></tr>
+  {% for r in view.recommendations %}
+  <tr><td><span class="tag">{{ r.action }}</span></td><td class="id">{{ r.target }}</td><td>{{ r.priority }}</td>
+      <td>{{ said(r) }}{{ evidence(r) }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% if view.sample_job_ids %}<p class="kv">Example jobs: <span class="id">{{ view.sample_job_ids|join(", ") }}</span></p>{% endif %}
+{% if res.status == "accepted" %}
+<div class="panel box">
+  <form method="post" action="/interventions/diagnosis/{{ fid }}" class="inline">
+    <button class="primary">Propose interventions →</button>
+    <span class="kv">The Intervention agent picks from code-built options (policy with caps, Pro outreach, ops tasks, or no action). Picks go to the approval queue; nothing runs until a named person approves.</span>
+  </form>
+  <a class="kv" href="/interventions/DX-{{ fid }}">Last intervention run</a>
+</div>
+{% endif %}
+{% endif %}
+
+<h2>Audit trail</h2>
+<div class="panel">
+<table>
+  <tr><th>Round</th><th>Tool call</th><th>Input</th><th>Result</th></tr>
+  {% for c in res.tool_calls or [] %}
+  <tr><td class="num">{{ c.round }}</td><td><code>{{ c.name }}</code></td><td><code>{{ c.input|tojson }}</code></td>
+      <td>{% if c.ok %}<span class="muted">{{ "{:,}".format(c.result_chars) }} chars</span>{% else %}<span class="err">{{ c.error }}</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">No tool calls.</td></tr>{% endfor %}
+</table>
+</div>
+<div class="panel box" style="margin-top:12px">
+  <div class="kv">Verifier: each submitted draft is checked for untraced numbers, uncited claims, action claims, effectiveness claims, unknown ids and playbook actions. Rejected drafts are returned for a fix (max 2 retries), then dropped.</div>
+  {% for d in res.drafts or [] %}
+  <div style="margin-top:6px"><strong>Draft {{ loop.index }}</strong>:
+    {% if d.errors %}<span class="err">rejected ({{ d.errors|length }})</span><pre class="errs">{{ d.errors|join("\n") }}</pre>{% else %}<span style="color:var(--good-text);font-weight:600">passed</span>{% endif %}</div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="panel box muted">{% if mode == "demo" %}No recorded analysis for this finding yet. Recordings are made by live runs.{% else %}Not run yet.{% endif %}</div>
+{% endif %}
+{% endblock %}

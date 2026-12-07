@@ -1,0 +1,66 @@
+[
+  {
+    "region_id": "RGN-01",
+    "name": "Northgate",
+    "neighbors": [
+      "RGN-08",
+      "RGN-02"
+    ]
+  },
+  {
+    "region_id": "RGN-02",
+    "name": "Eastfield",
+    "neighbors": [
+      "RGN-01",
+      "RGN-03"
+    ]
+  },
+  {
+    "region_id": "RGN-03",
+    "name": "Southmere",
+    "neighbors": [
+      "RGN-02",
+      "RGN-04"
+    ]
+  },
+  {
+    "region_id": "RGN-04",
+    "name": "Westbrook",
+    "neighbors": [
+      "RGN-03",
+      "RGN-05"
+    ]
+  },
+  {
+    "region_id": "RGN-05",
+    "name": "Riverside",
+    "neighbors": [
+      "RGN-04",
+      "RGN-06"
+    ]
+  },
+  {
+    "region_id": "RGN-06",
+    "name": "Hillcrest",
+    "neighbors": [
+      "RGN-05",
+      "RGN-07"
+    ]
+  },
+  {
+    "region_id": "RGN-07",
+    "name": "Oakhaven",
+    "neighbors": [
+      "RGN-06",
+      "RGN-08"
+    ]
+  },
+  {
+    "region_id": "RGN-08",
+    "name": "Lakeview",
+    "neighbors": [
+      "RGN-07",
+      "RGN-01"
+    ]
+  }
+]

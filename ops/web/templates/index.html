@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block header_right %}
+<div class="sim" title="Simulator control, demo only. A production deployment uses wall-clock time.">
+  <span>Simulated now: <strong>{{ now }}</strong></span>
+  {% if clock_simulated %}
+  <form method="post" action="/demo/advance?hours=24"><button>+1 day</button></form>
+  <form method="post" action="/demo/advance?hours=168"><button>+7 days</button></form>
+  {% endif %}
+</div>
+{% endblock %}
+{% block main %}
+{% if error %}<p class="err">Last sync failed: {{ error }} (showing last good data)</p>{% endif %}
+{% for name, e in source_errors.items() %}<p class="err">{{ name }} API unavailable: {{ e }}. Standards that need it are hidden until it recovers.</p>{% endfor %}
+
+<h2>Service standard <span class="hint">rolling {{ cards[0].window.days if cards else 28 }}-day window · judged only once each job's outcome is known · sources: {{ sources|join(", ") }}</span></h2>
+<div class="grid">
+{% for c in cards %}
+  <div class="panel tile">
+    <div class="label"><span><strong>{{ c.standard }}</strong> {{ c.name }}</span>
+      <span class="pill rag-{{ c.rag }}"><span class="dot" aria-hidden="true"></span>{{ c.rag }}</span></div>
+    <div class="value">{{ c.value_d }}</div>
+    <div class="meta">Target {{ "≥" if c.direction == "min" else "≤" }} {{ c.target_d }} · {{ "{:,}".format(c.n) }} jobs judged · owner: {{ c.owner }}</div>
+    <div class="meter m-{{ c.rag }}" role="img" aria-label="Error budget remaining {{ c.budget_d }}"><span style="width: {{ (c.budget_fill * 100)|round(1) }}%"></span></div>
+    <div class="meta">Error budget left {{ c.budget_d }} · 7-day burn {{ c.burn_d }}</div>
+    {% if c.spark %}
+    <svg class="spark" width="{{ c.spark.w }}" height="{{ c.spark.h }}" role="img" aria-label="Weekly {{ c.name }}, last 13 weeks">
+      <line class="target" x1="0" x2="{{ c.spark.w }}" y1="{{ c.spark.target_y|round(1) }}" y2="{{ c.spark.target_y|round(1) }}"><title>Target {{ c.target_d }}</title></line>
+      <polyline points="{{ c.spark.points }}"/>
+      <circle class="last" cx="{{ c.spark.last.x|round(1) }}" cy="{{ c.spark.last.y|round(1) }}" r="4"/>
+      {% for d in c.spark.dots %}<circle class="hit" cx="{{ d.x|round(1) }}" cy="{{ d.y|round(1) }}" r="7"><title>{{ d.label }}</title></circle>{% endfor %}
+    </svg>
+    <div class="meta">13 weeks · dashed line = target</div>
+    {% endif %}
+  </div>
+{% endfor %}
+</div>
+
+<h2>Findings <span class="hint">Monitoring agent · generic detectors, same thresholds for every slice</span></h2>
+<div class="panel">
+{% if findings %}
+<table>
+  <tr><th>Standard</th><th>Slice</th><th class="num">Jobs</th><th class="num">Miss rate</th><th class="num">Compared with</th><th class="num">Ratio</th><th class="num" title="Benjamini-Hochberg adjusted p-value (false discovery rate)">q</th><th>Onset (week of)</th><th>Sample jobs</th><th>Analysis</th></tr>
+  {% for f in findings %}
+  <tr>
+    <td><strong>{{ f.standard }}</strong></td>
+    <td>{% if f.detector == "level_shift" %}all jobs (level shift){% else %}{{ f.dimension }} = <span class="id">{{ f.slice }}</span>{% endif %}</td>
+    <td class="num">{{ fmt(f.n, "count") }}</td>
+    <td class="num">{{ fmt(f.miss_rate, "rate") }}</td>
+    <td class="num">{{ fmt(f.rest_miss_rate, "rate") }} <span class="muted">{{ "before" if f.detector == "level_shift" else "others" }}</span></td>
+    <td class="num">{{ fmt(f.ratio, "ratio") }}</td>
+    <td class="num">{{ fmt(f.q_value if f.q_value is defined else f.p_value, "p_value") }}</td>
+    <td>{{ f.onset.onset_week_start if f.onset else "—" }}</td>
+    <td class="id muted">{{ f.sample_job_ids[:3]|join(", ") }}</td>
+    <td><a href="/analysis/{{ f.finding_id }}">Diagnose →</a></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<div class="empty">No slice meets the detection thresholds.</div>{% endif %}
+</div>
+
+<h2>At-risk jobs <span class="hint">next {{ at_risk.horizon_days }} days · R1 unclaimed soon · R2 Pro over capacity · R3 Pro drop rate high · R4 region short of slots · W1 severe weather (watch)</span></h2>
+<div class="panel">
+{% if at_risk.jobs %}
+<table>
+  <tr><th>Job</th><th>Rules</th><th>Date</th><th>Region</th><th>Service</th><th>Status</th><th>Pro</th><th>Why</th><th>Act</th></tr>
+  {% for j in at_risk.jobs[:40] %}
+  <tr>
+    <td class="id">{{ j.job_id }}</td>
+    <td>{% for r in j.rules %}<span class="tag">{{ r.rule }}</span>{% endfor %}</td>
+    <td>{{ j.scheduled_date }}</td><td class="id">{{ j.region_id }}</td><td>{{ j.service_type }}</td>
+    <td>{{ j.status }}</td><td class="id">{{ j.pro_id or "—" }}</td>
+    <td class="muted">{% for r in j.rules %}
+      {% if r.rule == "R1" %}unclaimed, {{ fmt(r.hours_to_window, "hours") }} to window{% elif r.rule == "R2" %}{{ r.booked_jobs }} booked vs capacity {{ r.capacity_jobs }}{% elif r.rule == "R4" %}{{ r.unclaimed_jobs }} unclaimed vs {{ r.open_slots }} open slots in region{% elif r.rule == "R3" %}Pro drop rate {{ fmt(r.pro_drop_rate, "rate") }} vs fleet {{ fmt(r.fleet_drop_rate, "rate") }}{% else %}{{ r.detail }}{% endif %}{% if not loop.last %}; {% endif %}
+    {% endfor %}</td>
+    <td><form method="post" action="/interventions/job/{{ j.job_id }}" class="inline"><button title="Intervention agent picks from code-built options; picks go to the approval queue">Propose →</button></form></td>
+  </tr>
+  {% endfor %}
+</table>
+{% if at_risk.jobs|length > 40 %}<div class="empty">Showing 40 of {{ at_risk.jobs|length }}.</div>{% endif %}
+{% else %}<div class="empty">No open jobs meet an at-risk rule.</div>{% endif %}
+</div>
+{% if sync %}<p class="muted" style="font-size:12px">Replica as of {{ sync.as_of }} · {{ "{:,}".format(sync.jobs_total) }} jobs · synced via marketplace API (event feed + jobs)</p>{% endif %}
+{% endblock %}

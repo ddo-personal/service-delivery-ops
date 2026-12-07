@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Policies · Service Delivery Ops{% endblock %}
+{% block header_right %}<div class="sim" title="Simulator control, demo only.">Simulated now: <strong>{{ now }}</strong></div>{% endblock %}
+{% block main %}
+{% if msg %}<p class="ok">{{ msg }}</p>{% endif %}
+{% if err %}<p class="err">{{ err }}</p>{% endif %}
+
+<h2>Kill switch <span class="hint">stops every execution at once: approved one-offs and all policies</span></h2>
+<div class="panel box">
+  <form method="post" action="/kill-switch" class="inline">
+    <strong>{% if kill_switch %}<span class="err">ON</span>{% else %}<span class="ok">off</span>{% endif %}</strong>
+    <input type="hidden" name="on" value="{{ 'off' if kill_switch else 'on' }}">
+    <input type="text" name="who" placeholder="Your name" value="{{ approver }}" required>
+    <input type="text" name="reason" placeholder="Reason">
+    <button class="{{ '' if kill_switch else 'danger' }}">{{ "Turn off" if kill_switch else "Turn ON kill switch" }}</button>
+  </form>
+  <div class="kv" style="margin-top:6px">Hard limits for any policy (config/playbook.yaml): actions {{ limits.action_types|join(", ") }} ·
+    at most {{ fmt(limits.max_amount_per_job_usd, "usd") }} per job · {{ fmt(limits.max_weekly_budget_usd, "usd") }} per week ·
+    expiry within {{ fmt(limits.max_expiry_days, "count") }} days · at most {{ fmt(limits.max_actions_per_run, "count") }} actions per sync cycle.
+    {% if last_run %}Last policy run: {{ last_run.as_of }}{% if last_run.error %} <span class="err">{{ last_run.error }}</span>{% else %}, {{ last_run.executed }} executed{% endif %}.{% endif %}</div>
+</div>
+
+<h2>Policies <span class="hint">T2 · approved by a named person · each runs only inside its written caps until it expires</span></h2>
+<div class="panel">
+{% if policies %}
+<table>
+  <tr><th>Policy</th><th>Action and scope</th><th class="num">Per job</th><th class="num">This week</th><th class="num">Budget left</th><th class="num">All time</th><th>Expires (sim)</th><th>Status</th><th>Control</th></tr>
+  {% for p in policies %}
+  {% set sp = p.spec %}
+  <tr>
+    <td class="id">{{ p.id }}<div class="kv">from {{ p.proposal_id }} · approved by {{ p.approved_by }}</div></td>
+    <td><span class="tag">{{ sp.action }}</span>{% for k, v in sp.eligibility.items() if k != "within_hours" %}<span class="id">{{ k }}={{ v }}</span> {% endfor %}
+      <div class="kv">jobs within {{ fmt(sp.eligibility.within_hours, "hours") }} of window{% if sp.template %} · {{ sp.template }}{% endif %}</div></td>
+    <td class="num">{{ fmt(sp.amount_usd, "usd") }}</td>
+    <td class="num">{{ fmt(p.week_spend_usd, "usd") }} <span class="kv">/ {{ fmt(sp.weekly_budget_usd, "usd") }}</span>
+      <div class="kv">{{ fmt(p.week_actions, "count") }} / {{ fmt(sp.max_actions_per_week, "count") }} actions</div></td>
+    <td class="num">{{ fmt(p.remaining_usd, "usd") }}</td>
+    <td class="num">{{ fmt(p.total_spend_usd, "usd") }}<div class="kv">{{ fmt(p.total_actions, "count") }} actions</div></td>
+    <td class="kv">{{ p.expires_sim }}</td>
+    <td>{{ p.status }}{% if p.status_note %}<div class="kv">{{ p.status_note }}</div>{% endif %}</td>
+    <td>{% if p.status in ("active", "paused") %}
+      <form method="post" action="/policies/{{ p.id }}/status" class="inline">
+        <input type="text" name="who" placeholder="Your name" value="{{ approver }}" required size="10">
+        {% if p.status == "active" %}<button name="status" value="paused">Pause</button>{% else %}<button name="status" value="active">Resume</button>{% endif %}
+        <button class="danger" name="status" value="killed">Kill</button>
+      </form>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<div class="empty">No policies. A policy is proposed by the Intervention agent from an accepted diagnosis and must be approved in <a href="/queue">Approvals</a>.</div>{% endif %}
+</div>
+{% endblock %}

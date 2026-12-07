@@ -1,0 +1,229 @@
+{
+  "scorer": "retention",
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005
+  ],
+  "holdout": true,
+  "run_at": "2026-12-07T13:06:30Z",
+  "as_of": "2026-07-06T07:00:00",
+  "planted": {
+    "customer_weekly_churn": 0.01,
+    "p_churn_after_failure": 0.3,
+    "pro_low_earner_mult": 3.0
+  },
+  "summary": {
+    "customer_multiplier": {
+      "estimated_mean": 2.888768751427585,
+      "true_mean": 5.49509228130453,
+      "ratio_mean": 0.5255513421439115
+    },
+    "excess_churn": {
+      "estimated_mean": 0.19295514515219175,
+      "true_mean": 0.33311671192714853,
+      "true_in_ci_rate": 0.2
+    },
+    "recurring_share": {
+      "failed": 0.8978337994487395,
+      "not_failed": 0.7756932529652246
+    },
+    "ltv_at_risk": {
+      "ratio_mean": 0.5771826841143565
+    },
+    "pros": {
+      "direction_ok_rate": 0.4,
+      "significant_rate": 0.0,
+      "estimated_multiplier_mean": 0.8301897860593513
+    }
+  },
+  "per_seed": {
+    "1001": {
+      "customers": {
+        "estimated_churn_multiplier": 2.3407089151450067,
+        "true_causal_multiplier_failed_cohort": 5.507217856291541,
+        "multiplier_ratio_est_to_true": 0.4250256619993597,
+        "estimated_excess_churn": 0.14470206352886628,
+        "true_excess_churn": 0.31719893531050547,
+        "estimate_ci": [
+          -0.23707325922417677,
+          -0.05233086783355578
+        ],
+        "excess_in_ci": false,
+        "failed_without_generator_failure_share": 0.0,
+        "n_failed": 95,
+        "n_not_failed": 454,
+        "recurring_share_failed": 0.8526315789473684,
+        "recurring_share_not_failed": 0.8039647577092511
+      },
+      "ltv": {
+        "ltv_usd": 473.1082165605101,
+        "estimated_ltv_at_risk_usd": 15061.141745928862,
+        "true_ltv_at_risk_usd": 33015.27296752208,
+        "ratio_est_to_true": 0.45618710348828156,
+        "customers_with_recent_failure": 220
+      },
+      "pros": {
+        "estimated_churn_multiplier": 1.0317460317460316,
+        "retention_difference_ci": [
+          -0.14983047657615806,
+          0.14396967071535222
+        ],
+        "direction_ok": true,
+        "ci_excludes_zero": false,
+        "planted_weekly_hazard_multiplier": 3.0,
+        "note": "planted on total 28-day earnings among active 1099 Pros each week; ops measures payout per standard hour over a Pro's first 28 days, so the two groups only partly overlap"
+      }
+    },
+    "1002": {
+      "customers": {
+        "estimated_churn_multiplier": 3.138260869565217,
+        "true_causal_multiplier_failed_cohort": 5.535409363481043,
+        "multiplier_ratio_est_to_true": 0.5669428697124695,
+        "estimated_excess_churn": 0.21329285481947302,
+        "true_excess_churn": 0.3385429298706883,
+        "estimate_ci": [
+          -0.3033420676523433,
+          -0.12324364198660279
+        ],
+        "excess_in_ci": false,
+        "failed_without_generator_failure_share": 0.0,
+        "n_failed": 115,
+        "n_not_failed": 401,
+        "recurring_share_failed": 0.9043478260869565,
+        "recurring_share_not_failed": 0.773067331670823
+      },
+      "ltv": {
+        "ltv_usd": 421.9979420289864,
+        "estimated_ltv_at_risk_usd": 23852.42363257582,
+        "true_ltv_at_risk_usd": 37859.071218881894,
+        "ratio_est_to_true": 0.6300319280067184,
+        "customers_with_recent_failure": 265
+      },
+      "pros": {
+        "estimated_churn_multiplier": 0.6000000000000003,
+        "retention_difference_ci": [
+          -0.09011094703729802,
+          0.21132306824941913
+        ],
+        "direction_ok": false,
+        "ci_excludes_zero": false,
+        "planted_weekly_hazard_multiplier": 3.0,
+        "note": "planted on total 28-day earnings among active 1099 Pros each week; ops measures payout per standard hour over a Pro's first 28 days, so the two groups only partly overlap"
+      }
+    },
+    "1003": {
+      "customers": {
+        "estimated_churn_multiplier": 2.597656249999999,
+        "true_causal_multiplier_failed_cohort": 5.492885176245027,
+        "multiplier_ratio_est_to_true": 0.47291289853172835,
+        "estimated_excess_churn": 0.16144736842105256,
+        "true_excess_churn": 0.3383918929334797,
+        "estimate_ci": [
+          -0.2621941209574433,
+          -0.060700615884661815
+        ],
+        "excess_in_ci": false,
+        "failed_without_generator_failure_share": 0.0,
+        "n_failed": 80,
+        "n_not_failed": 475,
+        "recurring_share_failed": 0.9125,
+        "recurring_share_not_failed": 0.7747368421052632
+      },
+      "ltv": {
+        "ltv_usd": 430.1324260355027,
+        "estimated_ltv_at_risk_usd": 14513.743385502945,
+        "true_ltv_at_risk_usd": 30420.64510436876,
+        "ratio_est_to_true": 0.4771017621654119,
+        "customers_with_recent_failure": 209
+      },
+      "pros": {
+        "estimated_churn_multiplier": 0.3858695652173912,
+        "retention_difference_ci": [
+          -0.043711223584608855,
+          0.18210681452153474
+        ],
+        "direction_ok": false,
+        "ci_excludes_zero": false,
+        "planted_weekly_hazard_multiplier": 3.0,
+        "note": "planted on total 28-day earnings among active 1099 Pros each week; ops measures payout per standard hour over a Pro's first 28 days, so the two groups only partly overlap"
+      }
+    },
+    "1004": {
+      "customers": {
+        "estimated_churn_multiplier": 2.6170967741935476,
+        "true_causal_multiplier_failed_cohort": 5.4384447120227195,
+        "multiplier_ratio_est_to_true": 0.4812215463748222,
+        "estimated_excess_churn": 0.18935559416786274,
+        "true_excess_churn": 0.32793960193997573,
+        "estimate_ci": [
+          -0.27636223986035513,
+          -0.10234894847537034
+        ],
+        "excess_in_ci": false,
+        "failed_without_generator_failure_share": 0.0,
+        "n_failed": 124,
+        "n_not_failed": 427,
+        "recurring_share_failed": 0.8951612903225806,
+        "recurring_share_not_failed": 0.7892271662763466
+      },
+      "ltv": {
+        "ltv_usd": 437.6901166180772,
+        "estimated_ltv_at_risk_usd": 23869.172762961738,
+        "true_ltv_at_risk_usd": 41338.34571363661,
+        "ratio_est_to_true": 0.5774099652731827,
+        "customers_with_recent_failure": 288
+      },
+      "pros": {
+        "estimated_churn_multiplier": 1.5238095238095244,
+        "retention_difference_ci": [
+          -0.2185169253701087,
+          0.12030263965582288
+        ],
+        "direction_ok": true,
+        "ci_excludes_zero": false,
+        "planted_weekly_hazard_multiplier": 3.0,
+        "note": "planted on total 28-day earnings among active 1099 Pros each week; ops measures payout per standard hour over a Pro's first 28 days, so the two groups only partly overlap"
+      }
+    },
+    "1005": {
+      "customers": {
+        "estimated_churn_multiplier": 3.750120948234154,
+        "true_causal_multiplier_failed_cohort": 5.501504298482321,
+        "multiplier_ratio_est_to_true": 0.6816537341011777,
+        "estimated_excess_churn": 0.2559778448237042,
+        "true_excess_churn": 0.34351019958109347,
+        "estimate_ci": [
+          -0.3513117659781415,
+          -0.16064392366926694
+        ],
+        "excess_in_ci": true,
+        "failed_without_generator_failure_share": 0.0,
+        "n_failed": 106,
+        "n_not_failed": 419,
+        "recurring_share_failed": 0.9245283018867925,
+        "recurring_share_not_failed": 0.7374701670644391
+      },
+      "ltv": {
+        "ltv_usd": 434.40546827794515,
+        "estimated_ltv_at_risk_usd": 30245.903749442354,
+        "true_ltv_at_risk_usd": 40588.57687717888,
+        "ratio_est_to_true": 0.7451826616381876,
+        "customers_with_recent_failure": 272
+      },
+      "pros": {
+        "estimated_churn_multiplier": 0.6095238095238095,
+        "retention_difference_ci": [
+          -0.09579775667192642,
+          0.21782156619573595
+        ],
+        "direction_ok": false,
+        "ci_excludes_zero": false,
+        "planted_weekly_hazard_multiplier": 3.0,
+        "note": "planted on total 28-day earnings among active 1099 Pros each week; ops measures payout per standard hour over a Pro's first 28 days, so the two groups only partly overlap"
+      }
+    }
+  }
+}

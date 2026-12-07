@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Experiments · Service Delivery Ops{% endblock %}
+{% block header_right %}<div class="sim" title="Simulator control, demo only.">Simulated now: <strong>{{ now }}</strong></div>{% endblock %}
+{% macro pct(x) %}{{ fmt(x, "rate") if x is not none else "—" }}{% endmacro %}
+{% block main %}
+{% if msg %}<p class="ok">{{ msg }}</p>{% endif %}
+{% if err %}<p class="err">{{ err }}</p>{% endif %}
+
+<h2>Experiments <span class="hint">randomized tests, the only evidence counted as proven · enrolment runs after each sync · effects are shown only at the readout</span></h2>
+<div class="panel">
+{% if rows %}
+<table>
+  <tr><th>Experiment</th><th>Action and scope</th><th>Primary metric</th><th class="num">Per arm (target)</th><th class="num">Treatment</th><th class="num">Control</th><th>Status</th><th>Result</th></tr>
+  {% for e in rows %}
+  <tr>
+    <td class="id"><a href="/experiments/{{ e.id }}">{{ e.id }}</a><div class="kv">approved by {{ e.approved_by }}</div></td>
+    <td><span class="tag">{{ e.action }}</span> <span class="id">{{ e.spec.scope.items()|map("join", "=")|join(", ") or "all" }}</span>
+      <div class="kv">unit: {{ e.spec.unit }}{% if e.spec.params.amount %} · {{ fmt(e.spec.params.amount, "usd") }}{% endif %}{% if e.spec.params.template %} · {{ e.spec.params.template }}{% endif %}</div></td>
+    <td>{{ e.spec.primary_label }}</td>
+    <td class="num">{{ fmt(e.spec.n_per_arm, "count") }}</td>
+    <td class="num">{{ fmt(e.interim.treatment.enrolled, "count") }}<div class="kv">{{ fmt(e.interim.treatment.outcome_known, "count") }} known</div></td>
+    <td class="num">{{ fmt(e.interim.control.enrolled, "count") }}<div class="kv">{{ fmt(e.interim.control.outcome_known, "count") }} known</div></td>
+    <td>{{ e.status }}{% if e.status_note %}<div class="kv">{{ e.status_note }}</div>{% endif %}</td>
+    <td>{% if e.readout %}<strong>{{ e.readout.recommendation }}</strong> (recommended)
+        <div class="kv">lift {{ fmt(e.readout.primary.lift, "rate") if e.readout.primary.lift is not none else "—" }}{% if e.decision %} · decided: <strong>{{ e.decision }}</strong> by {{ e.decided_by }}{% endif %}</div>
+      {% else %}<span class="muted">readout due by {{ e.readout_due_sim[:10] }}</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<div class="empty">No experiments yet. Design one below, or let the Intervention agent propose one from a diagnosis.</div>{% endif %}
+{% if last_run %}<div class="kv" style="padding:6px 12px">Last run {{ last_run.as_of }}{% if last_run.error %} <span class="err">{{ last_run.error }}</span>{% else %}: {{ last_run.enrolled }} enrolled, {{ last_run.treated }} treated, {{ last_run.readouts }} readouts{% endif %}</div>{% endif %}
+</div>
+
+<h2>Design an experiment <span class="hint">code sizes it from history: baseline, sample size (power), duration, budget cap · it goes to the approval queue</span></h2>
+<div class="panel box">
+  <form method="get" action="/experiments" class="inline">
+    <label class="kv">Action <select name="action">{% for d in designs %}<option value="{{ d }}" {% if form.action == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></label>
+    <label class="kv">Region <select name="region_id"><option value="">all</option>{% for g in regions %}<option {% if form.region_id == g %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></label>
+    <label class="kv">Service <select name="service_type"><option value="">all</option>{% for s in service_types %}<option {% if form.service_type == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+    <label class="kv">Incentive USD <input type="text" name="amount" value="{{ form.amount }}" size="4" placeholder="default"></label>
+    <button>Size it</button>
+  </form>
+  {% if perr %}<p class="err">{{ perr }}</p>{% endif %}
+  {% if preview %}
+  {% set b = preview.baseline %}
+  <div style="margin-top:12px">
+    <div><strong>Hypothesis:</strong> {{ preview.hypothesis }}</div>
+    <table style="margin-top:8px">
+      <tr><td>Randomization</td><td>by {{ preview.unit }}, 50/50, seeded hash (seed {{ preview.seed }})</td></tr>
+      <tr><td>Primary metric</td><td>{{ preview.primary_label }} ({{ "higher" if preview.direction == "max" else "lower" }} is better)</td></tr>
+      <tr><td>Guardrails</td><td>{% for g in preview.guardrails %}{{ g.label }}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>
+      <tr><td>Baseline</td><td>{{ pct(b.mean) }} over {{ fmt(b.n_history_units, "count") }} {{ preview.unit }}s{% if b.history_extended %} (all history: recent data too thin){% endif %}</td></tr>
+      <tr><td>Minimum detectable effect</td><td>{{ fmt(preview.mde, "rate") }} absolute · alpha {{ preview.alpha }} · power {{ preview.power }}</td></tr>
+      <tr><td>Sample size</td><td><strong>{{ fmt(preview.n_per_arm, "count") if preview.n_per_arm else "—" }}</strong> per arm{% if preview.n_per_arm_needed and preview.n_per_arm_needed > preview.n_per_arm %} (capped; {{ fmt(preview.n_per_arm_needed, "count") }} needed){% endif %}</td></tr>
+      <tr><td>Enrolment</td><td>{% if preview.unit == "pro" %}all {{ fmt(b.units_available, "count") }} eligible Pros at once, outcomes over {{ preview.pro_horizon_days }} days{% else %}{{ fmt(b.units_per_week, "number") }} eligible jobs per week · {{ preview.enrol_days }} days (expected {{ preview.expected_enrol_days if preview.expected_enrol_days is not none else "—" }}){% endif %} · about {{ fmt(preview.expected_n_per_arm, "count") }} per arm</td></tr>
+      <tr><td>Treatment budget cap</td><td>{{ fmt(preview.treatment_budget_usd, "usd") }}</td></tr>
+      <tr><td>Decision rule</td><td class="kv">ship: {{ preview.decision_rule.ship }} · stop: {{ preview.decision_rule.stop }} · iterate: {{ preview.decision_rule.iterate }}</td></tr>
+    </table>
+    {% if preview.underpowered %}<p class="err" style="font-weight:500">Underpowered: the expected enrolment ({{ fmt(preview.expected_n_per_arm, "count") }} per arm) is below the sample size. The readout may be inconclusive; narrowing or widening scope changes this.</p>{% endif %}
+    {% if preview.errors %}<p class="err">Cannot be proposed: {{ preview.errors|join("; ") }}</p>
+    {% else %}
+    <form method="post" action="/experiments/propose" class="inline" style="margin-top:8px">
+      {% for k, v in form.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+      <input type="text" name="who" placeholder="Your name (proposer)" value="{{ approver }}" required>
+      <button class="primary">Send for approval →</button>
+      <span class="kv">Approval pre-registers this exact design (its hash goes in the audit log).</span>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

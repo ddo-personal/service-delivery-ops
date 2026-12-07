@@ -1,0 +1,382 @@
+{
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005
+  ],
+  "holdout": true,
+  "as_of": "2026-07-06T07:00:00",
+  "summary": {
+    "P1": {
+      "recall": 0.6,
+      "onset_strict": 0.6,
+      "onset_lag_ok": 0.6
+    },
+    "P2": {
+      "recall": 0.8,
+      "onset_strict": 0.2,
+      "onset_lag_ok": 0.4
+    },
+    "P3": {
+      "recall": 1.0,
+      "onset_strict": 1.0,
+      "onset_lag_ok": 1.0
+    },
+    "P4": {
+      "recall": 1.0,
+      "onset_strict": 0.4,
+      "onset_lag_ok": 0.4
+    },
+    "T1_tripped_rate": 0.0,
+    "false_findings_per_seed": 0.8,
+    "share_of_findings_false": 0.09302325581395349
+  },
+  "per_seed": {
+    "1001": {
+      "P1": {
+        "entity": "RGN-03",
+        "detected": true,
+        "standards": [
+          "S1"
+        ],
+        "onset_within_1_week": true,
+        "onset_lag_ok": true,
+        "onset_delta_days": [
+          7
+        ]
+      },
+      "P2": {
+        "entity": "PRO-0012",
+        "detected": true,
+        "standards": [
+          "S3"
+        ],
+        "onset_within_1_week": false,
+        "onset_lag_ok": true,
+        "onset_delta_days": [
+          14
+        ]
+      },
+      "P3": {
+        "entity": "PRO-0050",
+        "detected": true,
+        "standards": [
+          "NS",
+          "S2",
+          "S5"
+        ],
+        "onset_within_1_week": true,
+        "onset_lag_ok": true,
+        "onset_delta_days": [
+          0,
+          7,
+          7
+        ]
+      },
+      "P4": {
+        "entity": "mulch",
+        "detected": true,
+        "standards": [
+          "S1"
+        ],
+        "onset_within_1_week": true,
+        "onset_lag_ok": true,
+        "onset_delta_days": [
+          -7
+        ]
+      },
+      "T1": {
+        "tripped": false,
+        "findings": []
+      },
+      "T2": {
+        "flagged_by_detector": false,
+        "findings": [],
+        "note": "expected to need the Analysis agent to attribute it to service mix"
+      },
+      "derivative_findings": [
+        "FND-S1-vertical-landscaping"
+      ],
+      "false_findings": [],
+      "n_findings": 7
+    },
+    "1002": {
+      "P1": {
+        "entity": "RGN-04",
+        "detected": true,
+        "standards": [
+          "NS",
+          "S1"
+        ],
+        "onset_within_1_week": true,
+        "onset_lag_ok": true,
+        "onset_delta_days": [
+          7,
+          7
+        ]
+      },
+      "P2": {
+        "entity": "PRO-0074",
+        "detected": true,
+        "standards": [
+          "S3"
+        ],
+        "onset_within_1_week": false,
+        "onset_lag_ok": false,
+        "onset_delta_days": [
+          28
+        ]
+      },
+      "P3": {
+        "entity": "PRO-0092",
+        "detected": true,
+        "standards": [
+          "NS",
+          "S2",
+          "S5"
+        ],
+        "onset_within_1_week": true,
+        "onset_lag_ok": true,
+        "onset_delta_days": [
+          0,
+          21,
+          7
+        ]
+      },
+      "P4": {
+        "entity": "mulch",
+        "detected": true,
+        "standards": [
+          "NS",
+          "S1"
+        ],
+        "onset_within_1_week": true,
+        "onset_lag_ok": true,
+        "onset_delta_days": [
+          -7,
+          -7
+        ]
+      },
+      "T1": {
+        "tripped": false,
+        "findings": []
+      },
+      "T2": {
+        "flagged_by_detector": false,
+        "findings": [],
+        "note": "expected to need the Analysis agent to attribute it to service mix"
+      },
+      "derivative_findings": [
+        "FND-S1-vertical-landscaping",
+        "FND-NS-vertical-landscaping"
+      ],
+      "false_findings": [
+        "FND-S1-region-RGN-02",
+        "FND-S1-service_type-hedge_trim"
+      ],
+      "n_findings": 12
+    },
+    "1003": {
+      "P1": {
+        "entity": "RGN-01",
+        "detected": false,
+        "standards": [],
+        "onset_within_1_week": null,
+        "onset_lag_ok": null,
+        "onset_delta_days": []
+      },
+      "P2": {
+        "entity": "PRO-0069",
+        "detected": false,
+        "standards": [],
+        "onset_within_1_week": null,
+        "onset_lag_ok": null,
+        "onset_delta_days": []
+      },
+      "P3": {
+        "entity": "PRO-0035",
+        "detected": true,
+        "standards": [
+          "NS",
+          "S2",
+          "S5"
+        ],
+        "onset_within_1_week": true,
+        "onset_lag_ok": true,
+        "onset_delta_days": [
+          7,
+          21,
+          7
+        ]
+      },
+      "P4": {
+        "entity": "hedge_trim",
+        "detected": true,
+        "standards": [
+          "NS",
+          "S1"
+        ],
+        "onset_within_1_week": false,
+        "onset_lag_ok": false,
+        "onset_delta_days": [
+          35,
+          21
+        ]
+      },
+      "T1": {
+        "tripped": false,
+        "findings": []
+      },
+      "T2": {
+        "flagged_by_detector": false,
+        "findings": [],
+        "note": "expected to need the Analysis agent to attribute it to service mix"
+      },
+      "derivative_findings": [
+        "FND-S1-vertical-landscaping",
+        "FND-NS-vertical-landscaping"
+      ],
+      "false_findings": [],
+      "n_findings": 7
+    },
+    "1004": {
+      "P1": {
+        "entity": "RGN-03",
+        "detected": true,
+        "standards": [
+          "NS",
+          "S1"
+        ],
+        "onset_within_1_week": true,
+        "onset_lag_ok": true,
+        "onset_delta_days": [
+          7,
+          14
+        ]
+      },
+      "P2": {
+        "entity": "PRO-0081",
+        "detected": true,
+        "standards": [
+          "S3"
+        ],
+        "onset_within_1_week": true,
+        "onset_lag_ok": true,
+        "onset_delta_days": [
+          7
+        ]
+      },
+      "P3": {
+        "entity": "PRO-0091",
+        "detected": true,
+        "standards": [
+          "NS"
+        ],
+        "onset_within_1_week": true,
+        "onset_lag_ok": true,
+        "onset_delta_days": [
+          7
+        ]
+      },
+      "P4": {
+        "entity": "mulch",
+        "detected": true,
+        "standards": [
+          "NS",
+          "S1"
+        ],
+        "onset_within_1_week": false,
+        "onset_lag_ok": false,
+        "onset_delta_days": [
+          21,
+          21
+        ]
+      },
+      "T1": {
+        "tripped": false,
+        "findings": []
+      },
+      "T2": {
+        "flagged_by_detector": false,
+        "findings": [],
+        "note": "expected to need the Analysis agent to attribute it to service mix"
+      },
+      "derivative_findings": [
+        "FND-S1-vertical-landscaping",
+        "FND-NS-vertical-landscaping"
+      ],
+      "false_findings": [],
+      "n_findings": 8
+    },
+    "1005": {
+      "P1": {
+        "entity": "RGN-01",
+        "detected": false,
+        "standards": [],
+        "onset_within_1_week": null,
+        "onset_lag_ok": null,
+        "onset_delta_days": []
+      },
+      "P2": {
+        "entity": "PRO-0044",
+        "detected": true,
+        "standards": [
+          "S3"
+        ],
+        "onset_within_1_week": false,
+        "onset_lag_ok": false,
+        "onset_delta_days": [
+          28
+        ]
+      },
+      "P3": {
+        "entity": "PRO-0077",
+        "detected": true,
+        "standards": [
+          "NS",
+          "S2"
+        ],
+        "onset_within_1_week": true,
+        "onset_lag_ok": true,
+        "onset_delta_days": [
+          0,
+          7
+        ]
+      },
+      "P4": {
+        "entity": "hedge_trim",
+        "detected": true,
+        "standards": [
+          "NS",
+          "S1"
+        ],
+        "onset_within_1_week": false,
+        "onset_lag_ok": false,
+        "onset_delta_days": [
+          28,
+          35
+        ]
+      },
+      "T1": {
+        "tripped": false,
+        "findings": []
+      },
+      "T2": {
+        "flagged_by_detector": false,
+        "findings": [],
+        "note": "expected to need the Analysis agent to attribute it to service mix"
+      },
+      "derivative_findings": [
+        "FND-S1-vertical-landscaping",
+        "FND-NS-vertical-landscaping"
+      ],
+      "false_findings": [
+        "FND-S1-service_type-yard_cleanup",
+        "FND-S1-vertical-seasonal_cleanup"
+      ],
+      "n_findings": 9
+    }
+  }
+}

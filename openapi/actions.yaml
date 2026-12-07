@@ -1,0 +1,472 @@
+components:
+  schemas:
+    ActionPage:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/ActionRecord'
+          title: Data
+          type: array
+        has_more:
+          title: Has More
+          type: boolean
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      required:
+      - data
+      - has_more
+      - next_cursor
+      title: ActionPage
+      type: object
+    ActionParams:
+      properties:
+        amount:
+          anyOf:
+          - type: number
+          - type: 'null'
+          description: 'offer_incentive: USD added to the Pro payout'
+          title: Amount
+        template:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: 'contact_*: message template'
+          title: Template
+        to_pro_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: 'reassign_job: Pro to move the job to'
+          title: To Pro Id
+      title: ActionParams
+      type: object
+    ActionRecord:
+      properties:
+        action_id:
+          title: Action Id
+          type: string
+        approval_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Approval Id
+        cost_usd:
+          title: Cost Usd
+          type: number
+        executed_at:
+          title: Executed At
+          type: string
+        job_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Job Id
+        params:
+          $ref: '#/components/schemas/ActionParams'
+        policy_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Policy Id
+        pro_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Pro Id
+        requested_by:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Requested By
+        result:
+          additionalProperties: true
+          title: Result
+          type: object
+        status:
+          const: executed
+          title: Status
+          type: string
+        type:
+          enum:
+          - offer_incentive
+          - reassign_job
+          - contact_customer
+          - contact_pro
+          title: Type
+          type: string
+      required:
+      - action_id
+      - type
+      - job_id
+      - pro_id
+      - params
+      - approval_id
+      - policy_id
+      - requested_by
+      - status
+      - executed_at
+      - cost_usd
+      - result
+      title: ActionRecord
+      type: object
+    ActionRequest:
+      properties:
+        approval_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Id of the human approval for this action
+          title: Approval Id
+        job_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Job Id
+        params:
+          $ref: '#/components/schemas/ActionParams'
+          default: {}
+        policy_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Id of the approved policy this action runs under
+          title: Policy Id
+        pro_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Pro Id
+        requested_by:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Requested By
+        type:
+          enum:
+          - offer_incentive
+          - reassign_job
+          - contact_customer
+          - contact_pro
+          title: Type
+          type: string
+      required:
+      - type
+      title: ActionRequest
+      type: object
+    DryRunResult:
+      properties:
+        as_of:
+          title: As Of
+          type: string
+        errors:
+          items:
+            type: string
+          title: Errors
+          type: array
+        estimated_cost_usd:
+          title: Estimated Cost Usd
+          type: number
+        valid:
+          title: Valid
+          type: boolean
+        would_do:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Would Do
+      required:
+      - valid
+      - errors
+      - would_do
+      - estimated_cost_usd
+      - as_of
+      title: DryRunResult
+      type: object
+    Error:
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+      - error
+      type: object
+  securitySchemes:
+    bearerAuth:
+      scheme: bearer
+      type: http
+info:
+  description: Simulated incentive, dispatch and messaging systems. Executing requires an approval_id or a policy_id.
+    Synthetic world only; nothing reaches a real person or system.
+  title: Actions API (simulator)
+  version: 1.0.0
+openapi: 3.1.0
+paths:
+  /v1/actions:
+    get:
+      operationId: list_actions_v1_actions_get
+      parameters:
+      - in: query
+        name: job_id
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Job Id
+      - in: query
+        name: policy_id
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Policy Id
+      - in: query
+        name: type
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - offer_incentive
+            - reassign_job
+            - contact_customer
+            - contact_pro
+            type: string
+          - type: 'null'
+          title: Type
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 100
+          maximum: 1000
+          minimum: 1
+          title: Limit
+          type: integer
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionPage'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: List Actions
+      tags:
+      - actions
+    post:
+      description: Execute an approved action against the simulated world.
+      operationId: execute_v1_actions_post
+      parameters:
+      - in: header
+        name: idempotency-key
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Idempotency-Key
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionRequest'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionRecord'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Execute requires approval_id (one approved proposal) or policy_id (an approved policy)
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The action is not valid in the current state of the world (see message)
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: Execute
+      tags:
+      - actions
+  /v1/actions/dry-run:
+    post:
+      description: Validate an action and preview it. Changes nothing.
+      operationId: dry_run_v1_actions_dry_run_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DryRunResult'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: Dry Run
+      tags:
+      - actions
+  /v1/actions/{action_id}:
+    get:
+      operationId: get_action_v1_actions__action_id__get
+      parameters:
+      - in: path
+        name: action_id
+        required: true
+        schema:
+          title: Action Id
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionRecord'
+          description: Successful Response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameter (e.g. bad cursor, date or range)
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Missing or invalid bearer token
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Resource not found (or not visible yet)
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Rate limited; retry after the number of seconds in Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Transient upstream error; retry with backoff
+      summary: Get Action
+      tags:
+      - actions
+security:
+- bearerAuth: []
+servers:
+- description: Local simulator. Replace with the real system's base URL.
+  url: http://127.0.0.1:8105
+tags:
+- name: actions

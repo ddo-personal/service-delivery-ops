@@ -1,0 +1,23 @@
+# Generic detector thresholds. Same rules for every standard and slice; written into every output.
+# Never tune these to a planted answer.
+slice_concentration:
+  dimensions: [region, pro_id, service_type, vertical, delivery_model]
+  min_n: 30                 # slice must have at least this many judged jobs
+  min_ratio: 2.0            # slice miss rate >= 2x the miss rate of all other jobs
+  max_q_value: 0.01         # one-sided binomial test vs the rest of the population, Benjamini-Hochberg
+                            # false-discovery-rate adjusted across every slice check in the run
+  max_slice_share: 0.5      # a concentration must be a minority slice (<= 50% of judged jobs)
+  sample_size: 8
+level_shift:
+  min_side_weeks: 3
+  min_ratio: 2.0            # weekly miss rate after the split >= 2x before
+  min_n_per_week: 20
+  max_p_value: 0.01          # one-sided binomial: after-split misses vs before-split rate
+at_risk:
+  unclaimed_within_days: 2        # R1: unclaimed and scheduled today, tomorrow or the day after
+  pro_overbooked_ratio: 1.0       # R2: booked jobs > capacity on the date
+  pro_cancel_rate_multiple: 2.0   # R3: Pro's 28-day drop rate >= 2x fleet rate
+  pro_cancel_min_n: 20
+  pro_cancel_max_p: 0.05          # R3 also needs a one-sided binomial test vs the fleet rate
+  region_demand_ratio: 1.0        # R4: unclaimed demand > open slots
+  horizon_days: 3                 # look this far ahead for at-risk jobs

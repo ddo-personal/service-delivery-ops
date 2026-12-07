@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Audit log · Service Delivery Ops{% endblock %}
+{% block header_right %}<div class="sim" title="Simulator control, demo only.">Simulated now: <strong>{{ now }}</strong></div>{% endblock %}
+{% block main %}
+<h2>Audit log <span class="hint">append-only · each entry carries the hash of the one before, so any edit or deletion breaks the chain</span></h2>
+<div class="panel box">
+  {% if chain.ok %}<span class="ok">Chain verified</span>: {{ fmt(chain.entries, "count") }} entries, none altered.
+  {% else %}<span class="err">Chain broken at entry {{ chain.broken_at }}</span>: an entry was edited or removed.{% endif %}
+  <form method="get" action="/audit" class="inline" style="margin-left:16px">
+    <input type="text" name="ref" placeholder="Filter by id (PRP-, POL-, ACT-, job)" value="{{ ref }}">
+    <button>Filter</button>{% if ref %} <a href="/audit">clear</a>{% endif %}
+  </form>
+</div>
+<div class="panel">
+{% if log %}
+<table>
+  <tr><th class="num">#</th><th>Sim time</th><th>Actor</th><th>Event</th><th>Ref</th><th>Detail</th><th>Hash</th></tr>
+  {% for e in log %}
+  <tr><td class="num">{{ e.seq }}</td><td class="kv">{{ e.sim_ts or "—" }}<div>{{ e.wall_ts }} wall</div></td>
+      <td>{{ e.actor }}</td><td><span class="tag">{{ e.event }}</span></td>
+      <td class="id">{% if e.ref_id %}<a href="/audit?ref={{ e.ref_id }}">{{ e.ref_id }}</a>{% endif %}</td>
+      <td><details class="ev"><summary>{{ (e.detail.action or e.detail.note or e.detail.reason or "") }} {{ e.detail.target or "" }}</summary><pre class="kv" style="white-space:pre-wrap">{{ e.detail|tojson(indent=1) }}</pre></details></td>
+      <td class="id kv" title="{{ e.hash }}">{{ e.hash[:10] }}…</td></tr>
+  {% endfor %}
+</table>
+{% else %}<div class="empty">No entries yet.</div>{% endif %}
+</div>
+{% endblock %}

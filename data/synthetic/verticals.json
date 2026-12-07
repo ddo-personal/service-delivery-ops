@@ -1,0 +1,14 @@
+[
+  {
+    "vertical": "lawn_care",
+    "name": "Lawn care"
+  },
+  {
+    "vertical": "landscaping",
+    "name": "Landscaping"
+  },
+  {
+    "vertical": "seasonal_cleanup",
+    "name": "Seasonal cleanup"
+  }
+]

@@ -1,0 +1,66 @@
+# Intervention playbook: the only actions an agent may recommend (verifier rule). Agents never
+# act. Autonomy tiers:
+#   T0 recommend only: an ops task a person carries out (never executed by code)
+#   T1 approve each:   a human approves this specific action, then code executes it
+#   T2 policy:         a human approves a written policy with explicit caps; code then executes
+#                      matching actions within those caps until budget, expiry or the kill switch
+# Execution happens only against the simulated actions API (services.yaml: simulated: true).
+actions:
+  offer_incentive:
+    kind: sim_action
+    target: job
+    tiers: [T1, T2]
+    description: Add a payout boost to an unclaimed job so a Pro claims it sooner.
+  contact_customer:
+    kind: sim_action
+    target: job
+    tiers: [T1, T2]
+    templates: [at_risk_notice, weather_reschedule_offer, delay_apology]
+    description: Proactively tell the customer their job is at risk and offer a new date.
+  contact_pro:
+    kind: sim_action
+    target: pro
+    tiers: [T1]
+    templates: [reliability_check, capacity_check, quality_followup]
+    description: Message a Pro about a pattern (drops, overbooking, quality) and agree a fix.
+  reassign_job:
+    kind: sim_action
+    target: job
+    tiers: [T1]
+    description: Move a claimed job from an at-risk Pro to another Pro with open slots.
+  limit_pro_capacity:
+    kind: ops_task
+    target: pro
+    tiers: [T0]
+    description: Ops task. Agree with the Pro to cap daily claims at their stated capacity.
+  pricing_review:
+    kind: ops_task
+    target: service_type
+    tiers: [T0]
+    description: Ops task. Review Pro payout for a service type with the pricing owner.
+  recruit_pros:
+    kind: ops_task
+    target: region
+    tiers: [T0]
+    description: Ops task. Open Pro recruiting / onboarding in a region short of supply.
+  monitor:
+    kind: ops_task
+    target: any
+    tiers: [T0]
+    description: No intervention. Keep watching (e.g. the finding is explained by weather or mix).
+
+# Hard limits on what any approved policy may allow (Rule 2: explicit caps). A policy proposal
+# outside these is rejected by code before it reaches the queue.
+policy_limits:
+  action_types: [offer_incentive, contact_customer]
+  max_amount_per_job_usd: 30
+  max_weekly_budget_usd: 1500
+  max_expiry_days: 28
+  max_actions_per_run: 25          # per policy, per sync cycle
+
+# Candidate generation (code computes every number an agent sees)
+candidates:
+  incentive_tiers_usd: [10, 20]    # fixed options offered alongside the payout-gap amount
+  reassign_max_options: 3
+  policy_window_hours: 48          # policies act on jobs still unclaimed this close to the window
+  policy_expiry_days: 14

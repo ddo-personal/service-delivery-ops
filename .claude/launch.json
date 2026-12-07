@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "service-delivery-ops",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": ["-m", "launcher"],
+      "port": 8000
+    }
+  ]
+}

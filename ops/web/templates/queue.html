@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Approvals · Service Delivery Ops{% endblock %}
+{% block header_right %}<div class="sim" title="Simulator control, demo only.">Simulated now: <strong>{{ now }}</strong></div>{% endblock %}
+{% macro proposal_detail(p) -%}
+  {% set pl = p.payload %}
+  {% if p.kind == "policy" %}
+    <div>Auto-run <span class="tag">{{ p.action }}</span> for jobs with
+      {% for k, v in pl.eligibility.items() if k != "within_hours" %}<span class="id">{{ k }}={{ v }}</span> {% endfor %}
+      within {{ fmt(pl.eligibility.within_hours, "hours") }} of their window{% if pl.template %}, template <code>{{ pl.template }}</code>{% endif %}.</div>
+    <div class="kv">Caps: {{ fmt(pl.amount_usd, "usd") }} per job (max {{ fmt(pl.max_amount_per_job_usd, "usd") }}) ·
+      weekly budget {{ fmt(pl.weekly_budget_usd, "usd") }} · max {{ fmt(pl.max_actions_per_week, "count") }} actions/week ·
+      expires {{ fmt(pl.expires_in_days, "count") }} days after approval · kill switch and pause apply</div>
+  {% elif p.kind == "experiment" %}
+    <div><strong>Experiment:</strong> {{ pl.hypothesis }}</div>
+    <div class="kv">Randomized by {{ pl.unit }}, 50/50 · primary: {{ pl.primary_label }} · guardrails: {% for g in pl.guardrails %}{{ g.label }}{% if not loop.last %}; {% endif %}{% endfor %} ·
+      baseline {{ fmt(pl.baseline.mean, "rate") if pl.baseline.mean is not none else "—" }} · MDE {{ fmt(pl.mde, "rate") }} ·
+      {{ fmt(pl.n_per_arm, "count") }} per arm · enrolment up to {{ pl.enrol_days }} days · treatment budget cap {{ fmt(pl.treatment_budget_usd, "usd") }}
+      {% if pl.params.amount %}· {{ fmt(pl.params.amount, "usd") }} per treated job{% endif %} · kill switch applies</div>
+    {% if pl.underpowered %}<div class="err" style="font-weight:500">Underpowered: expected {{ fmt(pl.expected_n_per_arm, "count") }} per arm.</div>{% endif %}
+    <div class="kv">Approving pre-registers this design; the treatment arm then gets the action automatically, the control arm nothing.</div>
+  {% elif p.kind == "action" %}
+    <div>{{ pl.dry_run.would_do if pl.dry_run else p.action }}</div>
+    <div class="kv">Dry-run against the simulated actions API: {% if pl.dry_run and pl.dry_run.valid %}<span class="ok">valid</span>{% else %}<span class="err">invalid</span>{% endif %}
+      · estimated cost {{ fmt(pl.dry_run.estimated_cost_usd if pl.dry_run else 0, "usd") }} · re-checked at execution</div>
+  {% else %}
+    <div>Ops task for a person: <span class="tag">{{ p.action }}</span> on <span class="id">{{ p.target }}</span>. Code never executes it; approving assigns it.</div>
+  {% endif %}
+  {% if p.rationale %}
+  <div style="margin-top:6px">{{ p.rationale.text }}</div>
+  {% if p.rationale.cites %}<details class="ev"><summary>Evidence ({{ p.rationale.cites|length }})</summary><ul>
+    {% for f in p.rationale.cites %}<li><code>{{ f.id }}</code> <strong>{{ f.display }}</strong> {{ f.label }}
+      <span class="muted">· {{ f.source.service }} <code>{{ f.source.endpoint }}</code>{% if f.source.query %} <code>{{ f.source.query|tojson }}</code>{% endif %}</span></li>{% endfor %}
+  </ul></details>{% endif %}
+  {% endif %}
+{%- endmacro %}
+{% block main %}
+{% if msg %}<p class="ok">{{ msg }}</p>{% endif %}
+{% if err %}<p class="err">{{ err }}</p>{% endif %}
+
+<h2>Waiting for approval <span class="hint">T1 one action · T2 a policy with caps · T0 an ops task for a person · agents propose, only a named person decides</span></h2>
+<div class="panel">
+{% if pending %}
+<table>
+  <tr><th>Proposal</th><th>Tier</th><th>Action</th><th>Target</th><th style="width:46%">What and why</th><th>Decide</th></tr>
+  {% for p in pending %}
+  <tr>
+    <td class="id">{{ p.id }}<div class="kv">{{ p.source }}{% if p.origin_ref %} · <a href="/interventions/{{ p.origin_ref }}">{{ p.origin_ref }}</a>{% endif %}</div>
+      <div class="kv">{{ p.created_sim }}</div>{% if p.rationale and p.rationale.priority %}<div class="kv">{{ p.rationale.priority }}</div>{% endif %}</td>
+    <td><span class="tier">{{ p.tier }}</span></td>
+    <td><span class="tag">{{ p.action }}</span></td>
+    <td class="id">{{ p.target }}</td>
+    <td>{{ proposal_detail(p) }}</td>
+    <td>
+      <form method="post" class="inline" style="flex-direction:column;align-items:stretch">
+        <input type="text" name="who" placeholder="Your name (approver)" value="{{ approver }}" required>
+        <input type="text" name="note" placeholder="Note (optional)">
+        <span style="display:flex;gap:6px">
+          <button class="primary" formaction="/queue/{{ p.id }}/approve">Approve</button>
+          <button formaction="/queue/{{ p.id }}/reject">Reject</button>
+        </span>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<div class="empty">Nothing waiting. Use <strong>Propose →</strong> on an at-risk job, or <strong>Propose interventions</strong> on an accepted diagnosis.</div>{% endif %}
+</div>
+
+<h2>Decided <span class="hint">latest 60</span></h2>
+<div class="panel">
+{% if decided %}
+<table>
+  <tr><th>Proposal</th><th>Tier</th><th>Action</th><th>Target</th><th>Status</th><th>By</th><th>Result</th></tr>
+  {% for p in decided %}
+  <tr>
+    <td class="id">{{ p.id }}<div class="kv">{{ p.source }}</div></td>
+    <td><span class="tier">{{ p.tier }}</span></td><td><span class="tag">{{ p.action }}</span></td><td class="id">{{ p.target }}</td>
+    <td>{{ p.status }}</td>
+    <td>{{ p.decided_by }}<div class="kv">{{ p.decided_sim }}{% if p.decision_note %} · {{ p.decision_note }}{% endif %}</div></td>
+    <td class="kv">{% if p.result %}{% if p.result.policy_id %}policy <a href="/policies">{{ p.result.policy_id }}</a>{% elif p.result.experiment_id %}experiment <a href="/experiments/{{ p.result.experiment_id }}">{{ p.result.experiment_id }}</a>{% elif p.result.sim_action %}<span class="id">{{ p.result.sim_action.action_id }}</span> · {{ p.result.sim_action.result.would_do }}{% elif p.result.error %}<span class="err">{{ p.result.error }}</span>{% endif %}{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<div class="empty">No decisions yet.</div>{% endif %}
+</div>
+
+<h2>Executions <span class="hint">against the simulated actions API only · approved one-offs and policy runs</span></h2>
+<div class="panel">
+{% if execs %}
+<table>
+  <tr><th>When (sim)</th><th>Action</th><th>Job</th><th>Pro</th><th>Authority</th><th class="num">Cost</th><th>Status</th></tr>
+  {% for e in execs %}
+  <tr><td class="kv">{{ e.executed_sim }}</td><td><span class="tag">{{ e.action }}</span></td><td class="id">{{ e.job_id or "—" }}</td>
+      <td class="id">{{ e.pro_id or "—" }}</td><td class="id">{{ e.proposal_id or e.policy_id }}</td>
+      <td class="num">{{ fmt(e.cost_usd or 0, "usd") }}</td>
+      <td>{% if e.status == "executed" %}<span class="ok">executed</span> <span class="id kv">{{ e.sim_action_id }}</span>{% else %}<span class="err">{{ e.status }}</span> <span class="kv">{{ e.error }}</span>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<div class="empty">Nothing executed yet.</div>{% endif %}
+</div>
+{% endblock %}

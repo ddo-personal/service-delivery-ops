@@ -1,0 +1,512 @@
+{
+  "scorer": "agents_fake",
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005
+  ],
+  "holdout": true,
+  "run_at": "2026-12-07T13:07:22Z",
+  "as_of": "2026-07-06T07:00:00",
+  "summary": {
+    "mode": "fake",
+    "analysis": {
+      "runs": 17,
+      "accepted_rate": 1.0,
+      "mean_retries": 0.0,
+      "final_errors_total": 0,
+      "root_cause_ok_rate": 0.0,
+      "root_cause_ok_by_plant": {
+        "P1": 0.0,
+        "P2": 0.0,
+        "P3": 0.0,
+        "P4": 0.0
+      },
+      "trap_ok_rate": null
+    },
+    "intervention": {
+      "runs": 17,
+      "accepted_rate": 1.0,
+      "mean_retries": 0.0,
+      "final_errors_total": 0,
+      "queued_ok_rate": 1.0,
+      "fit_ok_rate": 0.47058823529411764,
+      "experiments_ok_rate": 1.0
+    },
+    "cost_usd": 0.0,
+    "note": "offline stand-in agents: mechanics only. The stand-in never names a cause, so root-cause and fit scores say nothing about Claude; they need --mode live."
+  },
+  "per_seed": {
+    "1001": {
+      "P1": {
+        "finding": "FND-S1-region-RGN-03",
+        "analysis": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "tool_calls": 3,
+          "final_errors": 0,
+          "root_cause": "other",
+          "root_cause_ok": false
+        },
+        "intervention": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "candidates": 5,
+          "final_errors": 0,
+          "picks": [
+            "offer_incentive:RGN-03"
+          ],
+          "queued_ok": true,
+          "fit_ok": true,
+          "experiments_ok": null
+        }
+      },
+      "P2": {
+        "finding": "FND-S3-pro_id-PRO-0012",
+        "analysis": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "tool_calls": 2,
+          "final_errors": 0,
+          "root_cause": "other",
+          "root_cause_ok": false
+        },
+        "intervention": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "candidates": 5,
+          "final_errors": 0,
+          "picks": [
+            "contact_pro:all"
+          ],
+          "queued_ok": true,
+          "fit_ok": false,
+          "experiments_ok": true
+        }
+      },
+      "P3": {
+        "finding": "FND-S2-pro_id-PRO-0050",
+        "analysis": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "tool_calls": 2,
+          "final_errors": 0,
+          "root_cause": "other",
+          "root_cause_ok": false
+        },
+        "intervention": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "candidates": 5,
+          "final_errors": 0,
+          "picks": [
+            "contact_pro:all"
+          ],
+          "queued_ok": true,
+          "fit_ok": false,
+          "experiments_ok": true
+        }
+      },
+      "P4": {
+        "finding": "FND-S1-service_type-mulch",
+        "analysis": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "tool_calls": 2,
+          "final_errors": 0,
+          "root_cause": "other",
+          "root_cause_ok": false
+        },
+        "intervention": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "candidates": 5,
+          "final_errors": 0,
+          "picks": [
+            "offer_incentive:mulch"
+          ],
+          "queued_ok": true,
+          "fit_ok": true,
+          "experiments_ok": null
+        }
+      }
+    },
+    "1002": {
+      "P1": {
+        "finding": "FND-S1-region-RGN-04",
+        "analysis": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "tool_calls": 3,
+          "final_errors": 0,
+          "root_cause": "other",
+          "root_cause_ok": false
+        },
+        "intervention": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "candidates": 5,
+          "final_errors": 0,
+          "picks": [
+            "offer_incentive:RGN-04"
+          ],
+          "queued_ok": true,
+          "fit_ok": true,
+          "experiments_ok": null
+        }
+      },
+      "P2": {
+        "finding": "FND-S3-pro_id-PRO-0074",
+        "analysis": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "tool_calls": 2,
+          "final_errors": 0,
+          "root_cause": "other",
+          "root_cause_ok": false
+        },
+        "intervention": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "candidates": 5,
+          "final_errors": 0,
+          "picks": [
+            "contact_pro:all"
+          ],
+          "queued_ok": true,
+          "fit_ok": false,
+          "experiments_ok": true
+        }
+      },
+      "P3": {
+        "finding": "FND-S2-pro_id-PRO-0092",
+        "analysis": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "tool_calls": 2,
+          "final_errors": 0,
+          "root_cause": "other",
+          "root_cause_ok": false
+        },
+        "intervention": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "candidates": 5,
+          "final_errors": 0,
+          "picks": [
+            "contact_pro:all"
+          ],
+          "queued_ok": true,
+          "fit_ok": false,
+          "experiments_ok": true
+        }
+      },
+      "P4": {
+        "finding": "FND-S1-service_type-mulch",
+        "analysis": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "tool_calls": 2,
+          "final_errors": 0,
+          "root_cause": "other",
+          "root_cause_ok": false
+        },
+        "intervention": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "candidates": 5,
+          "final_errors": 0,
+          "picks": [
+            "offer_incentive:mulch"
+          ],
+          "queued_ok": true,
+          "fit_ok": true,
+          "experiments_ok": null
+        }
+      }
+    },
+    "1003": {
+      "P3": {
+        "finding": "FND-S2-pro_id-PRO-0035",
+        "analysis": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "tool_calls": 2,
+          "final_errors": 0,
+          "root_cause": "other",
+          "root_cause_ok": false
+        },
+        "intervention": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "candidates": 5,
+          "final_errors": 0,
+          "picks": [
+            "contact_pro:all"
+          ],
+          "queued_ok": true,
+          "fit_ok": false,
+          "experiments_ok": true
+        }
+      },
+      "P4": {
+        "finding": "FND-S1-service_type-hedge_trim",
+        "analysis": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "tool_calls": 2,
+          "final_errors": 0,
+          "root_cause": "other",
+          "root_cause_ok": false
+        },
+        "intervention": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "candidates": 5,
+          "final_errors": 0,
+          "picks": [
+            "offer_incentive:hedge_trim"
+          ],
+          "queued_ok": true,
+          "fit_ok": true,
+          "experiments_ok": null
+        }
+      }
+    },
+    "1004": {
+      "P1": {
+        "finding": "FND-S1-region-RGN-03",
+        "analysis": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "tool_calls": 3,
+          "final_errors": 0,
+          "root_cause": "other",
+          "root_cause_ok": false
+        },
+        "intervention": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "candidates": 5,
+          "final_errors": 0,
+          "picks": [
+            "offer_incentive:RGN-03"
+          ],
+          "queued_ok": true,
+          "fit_ok": true,
+          "experiments_ok": null
+        }
+      },
+      "P2": {
+        "finding": "FND-S3-pro_id-PRO-0081",
+        "analysis": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "tool_calls": 2,
+          "final_errors": 0,
+          "root_cause": "other",
+          "root_cause_ok": false
+        },
+        "intervention": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "candidates": 5,
+          "final_errors": 0,
+          "picks": [
+            "contact_pro:all"
+          ],
+          "queued_ok": true,
+          "fit_ok": false,
+          "experiments_ok": true
+        }
+      },
+      "P3": {
+        "finding": "FND-NS-pro_id-PRO-0091",
+        "analysis": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "tool_calls": 2,
+          "final_errors": 0,
+          "root_cause": "other",
+          "root_cause_ok": false
+        },
+        "intervention": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "candidates": 5,
+          "final_errors": 0,
+          "picks": [
+            "contact_pro:all"
+          ],
+          "queued_ok": true,
+          "fit_ok": false,
+          "experiments_ok": true
+        }
+      },
+      "P4": {
+        "finding": "FND-S1-service_type-mulch",
+        "analysis": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "tool_calls": 2,
+          "final_errors": 0,
+          "root_cause": "other",
+          "root_cause_ok": false
+        },
+        "intervention": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "candidates": 5,
+          "final_errors": 0,
+          "picks": [
+            "offer_incentive:mulch"
+          ],
+          "queued_ok": true,
+          "fit_ok": true,
+          "experiments_ok": null
+        }
+      }
+    },
+    "1005": {
+      "P2": {
+        "finding": "FND-S3-pro_id-PRO-0044",
+        "analysis": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "tool_calls": 2,
+          "final_errors": 0,
+          "root_cause": "other",
+          "root_cause_ok": false
+        },
+        "intervention": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "candidates": 5,
+          "final_errors": 0,
+          "picks": [
+            "contact_pro:all"
+          ],
+          "queued_ok": true,
+          "fit_ok": false,
+          "experiments_ok": true
+        }
+      },
+      "P3": {
+        "finding": "FND-S2-pro_id-PRO-0077",
+        "analysis": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "tool_calls": 2,
+          "final_errors": 0,
+          "root_cause": "other",
+          "root_cause_ok": false
+        },
+        "intervention": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "candidates": 5,
+          "final_errors": 0,
+          "picks": [
+            "contact_pro:all"
+          ],
+          "queued_ok": true,
+          "fit_ok": false,
+          "experiments_ok": true
+        }
+      },
+      "P4": {
+        "finding": "FND-S1-service_type-hedge_trim",
+        "analysis": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "tool_calls": 2,
+          "final_errors": 0,
+          "root_cause": "other",
+          "root_cause_ok": false
+        },
+        "intervention": {
+          "status": "accepted",
+          "accepted": true,
+          "retries": 0,
+          "cost_usd": null,
+          "candidates": 5,
+          "final_errors": 0,
+          "picks": [
+            "offer_incentive:hedge_trim"
+          ],
+          "queued_ok": true,
+          "fit_ok": true,
+          "experiments_ok": null
+        }
+      }
+    }
+  }
+}

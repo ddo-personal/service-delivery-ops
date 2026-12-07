@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Weekly review · Service Delivery Ops{% endblock %}
+{% block header_right %}<div class="sim" title="Simulator control, demo only.">Simulated now: <strong>{{ now }}</strong></div>{% endblock %}
+{% block main %}
+<style>.memo{padding:20px 28px}.memo h2{margin-top:18px}.memo ul{margin:6px 0 10px}details.panel{padding:12px 28px;margin-top:12px}</style>
+<div class="panel memo">
+  <p class="hint">Written by code from templates; every number is a cited fact, checked by the same verifier as agent output
+  ({{ wbr.facts_cited }} facts). No model call. Markdown: <code>.venv/bin/python -m ops.wbr</code>.</p>
+  {{ memo_html|safe }}
+</div>
+<details class="panel"><summary>Sources ({{ wbr.facts_cited }} facts)</summary>{{ sources_html|safe }}</details>
+{% endblock %}

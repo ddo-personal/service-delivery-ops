@@ -1,0 +1,326 @@
+{
+  "scorer": "at_risk",
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005
+  ],
+  "holdout": true,
+  "run_at": "2026-12-07T13:05:30Z",
+  "as_of": "2026-07-06T07:00:00",
+  "follow_days": 14,
+  "summary": {
+    "base_failure_rate": 0.09497260180252488,
+    "all_rules": {
+      "precision": 0.21331992929093713,
+      "recall": 0.2929288739089102,
+      "lift": 2.2316852966835805,
+      "flagged": 49.2
+    },
+    "claim_only_R1": {
+      "precision": 0.5599999999999999,
+      "recall": 0.08407942934258723,
+      "lift": 5.643366107576634,
+      "flagged": 4.8
+    },
+    "R2": {
+      "precision": 0.20646411474899845,
+      "recall": 0.18584724410495737,
+      "lift": 2.2023432570506074,
+      "flagged": 32.6
+    },
+    "R3": {
+      "precision": 0.12718768443832382,
+      "recall": 0.06610797550906444,
+      "lift": 1.3729161505194083,
+      "flagged": 17.6
+    },
+    "R4": {
+      "precision": 0.8888888888888888,
+      "recall": 0.03616734143049932,
+      "lift": 8.733243364822313,
+      "flagged": 1.6
+    },
+    "W1_watch": {
+      "precision": null,
+      "recall": 0.0,
+      "lift": null,
+      "flagged": 0.0
+    },
+    "pooled": {
+      "all_rules": {
+        "precision": 0.21951219512195122,
+        "recall": 0.3
+      },
+      "claim_only_R1": {
+        "precision": 0.6666666666666666,
+        "recall": 0.08888888888888889
+      },
+      "R2": {
+        "precision": 0.2085889570552147,
+        "recall": 0.18888888888888888
+      },
+      "R3": {
+        "precision": 0.125,
+        "recall": 0.06111111111111111
+      },
+      "R4": {
+        "precision": 0.875,
+        "recall": 0.03888888888888889
+      },
+      "W1_watch": {
+        "precision": null,
+        "recall": 0.0
+      }
+    }
+  },
+  "per_seed": {
+    "1001": {
+      "population": 375,
+      "judged": 373,
+      "failed": 29,
+      "base_failure_rate": 0.0777479892761394,
+      "not_judged": 2,
+      "all_rules": {
+        "flagged": 36,
+        "true_positives": 5,
+        "precision": 0.1388888888888889,
+        "recall": 0.1724137931034483,
+        "lift": 1.7863984674329503
+      },
+      "claim_only_R1": {
+        "flagged": 2,
+        "true_positives": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "lift": 0.0
+      },
+      "R2": {
+        "flagged": 18,
+        "true_positives": 4,
+        "precision": 0.2222222222222222,
+        "recall": 0.13793103448275862,
+        "lift": 2.8582375478927204
+      },
+      "R3": {
+        "flagged": 34,
+        "true_positives": 5,
+        "precision": 0.14705882352941177,
+        "recall": 0.1724137931034483,
+        "lift": 1.8914807302231238
+      },
+      "R4": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "1002": {
+      "population": 379,
+      "judged": 376,
+      "failed": 39,
+      "base_failure_rate": 0.10372340425531915,
+      "not_judged": 3,
+      "all_rules": {
+        "flagged": 56,
+        "true_positives": 9,
+        "precision": 0.16071428571428573,
+        "recall": 0.23076923076923078,
+        "lift": 1.5494505494505497
+      },
+      "claim_only_R1": {
+        "flagged": 4,
+        "true_positives": 3,
+        "precision": 0.75,
+        "recall": 0.07692307692307693,
+        "lift": 7.230769230769231
+      },
+      "R2": {
+        "flagged": 33,
+        "true_positives": 6,
+        "precision": 0.18181818181818182,
+        "recall": 0.15384615384615385,
+        "lift": 1.752913752913753
+      },
+      "R3": {
+        "flagged": 23,
+        "true_positives": 2,
+        "precision": 0.08695652173913043,
+        "recall": 0.05128205128205128,
+        "lift": 0.8383500557413601
+      },
+      "R4": {
+        "flagged": 2,
+        "true_positives": 2,
+        "precision": 1.0,
+        "recall": 0.05128205128205128,
+        "lift": 9.64102564102564
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "1003": {
+      "population": 381,
+      "judged": 377,
+      "failed": 35,
+      "base_failure_rate": 0.09283819628647215,
+      "not_judged": 4,
+      "all_rules": {
+        "flagged": 41,
+        "true_positives": 9,
+        "precision": 0.21951219512195122,
+        "recall": 0.2571428571428571,
+        "lift": 2.364459930313589
+      },
+      "claim_only_R1": {
+        "flagged": 4,
+        "true_positives": 3,
+        "precision": 0.75,
+        "recall": 0.08571428571428572,
+        "lift": 8.07857142857143
+      },
+      "R2": {
+        "flagged": 32,
+        "true_positives": 5,
+        "precision": 0.15625,
+        "recall": 0.14285714285714285,
+        "lift": 1.6830357142857142
+      },
+      "R3": {
+        "flagged": 8,
+        "true_positives": 1,
+        "precision": 0.125,
+        "recall": 0.02857142857142857,
+        "lift": 1.3464285714285713
+      },
+      "R4": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "1004": {
+      "population": 390,
+      "judged": 387,
+      "failed": 38,
+      "base_failure_rate": 0.09819121447028424,
+      "not_judged": 3,
+      "all_rules": {
+        "flagged": 53,
+        "true_positives": 14,
+        "precision": 0.2641509433962264,
+        "recall": 0.3684210526315789,
+        "lift": 2.6901688182720953
+      },
+      "claim_only_R1": {
+        "flagged": 4,
+        "true_positives": 2,
+        "precision": 0.5,
+        "recall": 0.05263157894736842,
+        "lift": 5.092105263157895
+      },
+      "R2": {
+        "flagged": 43,
+        "true_positives": 11,
+        "precision": 0.2558139534883721,
+        "recall": 0.2894736842105263,
+        "lift": 2.6052631578947367
+      },
+      "R3": {
+        "flagged": 10,
+        "true_positives": 2,
+        "precision": 0.2,
+        "recall": 0.05263157894736842,
+        "lift": 2.036842105263158
+      },
+      "R4": {
+        "flagged": 3,
+        "true_positives": 2,
+        "precision": 0.6666666666666666,
+        "recall": 0.05263157894736842,
+        "lift": 6.789473684210526
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    },
+    "1005": {
+      "population": 385,
+      "judged": 381,
+      "failed": 39,
+      "base_failure_rate": 0.10236220472440945,
+      "not_judged": 4,
+      "all_rules": {
+        "flagged": 60,
+        "true_positives": 17,
+        "precision": 0.2833333333333333,
+        "recall": 0.4358974358974359,
+        "lift": 2.767948717948718
+      },
+      "claim_only_R1": {
+        "flagged": 10,
+        "true_positives": 8,
+        "precision": 0.8,
+        "recall": 0.20512820512820512,
+        "lift": 7.815384615384616
+      },
+      "R2": {
+        "flagged": 37,
+        "true_positives": 8,
+        "precision": 0.21621621621621623,
+        "recall": 0.20512820512820512,
+        "lift": 2.1122661122661124
+      },
+      "R3": {
+        "flagged": 13,
+        "true_positives": 1,
+        "precision": 0.07692307692307693,
+        "recall": 0.02564102564102564,
+        "lift": 0.7514792899408285
+      },
+      "R4": {
+        "flagged": 3,
+        "true_positives": 3,
+        "precision": 1.0,
+        "recall": 0.07692307692307693,
+        "lift": 9.76923076923077
+      },
+      "W1_watch": {
+        "flagged": 0,
+        "true_positives": 0,
+        "precision": null,
+        "recall": 0.0,
+        "lift": null
+      }
+    }
+  }
+}

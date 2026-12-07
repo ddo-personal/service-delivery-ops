@@ -1,0 +1,51 @@
+[
+  {
+    "service_type": "mow",
+    "vertical": "lawn_care",
+    "name": "Lawn mowing",
+    "standard_duration_hours": 1.0,
+    "base_price": 55.0
+  },
+  {
+    "service_type": "edge_trim",
+    "vertical": "lawn_care",
+    "name": "Edging and trimming",
+    "standard_duration_hours": 0.75,
+    "base_price": 45.0
+  },
+  {
+    "service_type": "fertilize",
+    "vertical": "lawn_care",
+    "name": "Fertilization",
+    "standard_duration_hours": 0.75,
+    "base_price": 70.0
+  },
+  {
+    "service_type": "aerate",
+    "vertical": "lawn_care",
+    "name": "Core aeration",
+    "standard_duration_hours": 2.0,
+    "base_price": 130.0
+  },
+  {
+    "service_type": "hedge_trim",
+    "vertical": "landscaping",
+    "name": "Hedge trimming",
+    "standard_duration_hours": 1.5,
+    "base_price": 95.0
+  },
+  {
+    "service_type": "mulch",
+    "vertical": "landscaping",
+    "name": "Mulch installation",
+    "standard_duration_hours": 2.0,
+    "base_price": 150.0
+  },
+  {
+    "service_type": "yard_cleanup",
+    "vertical": "seasonal_cleanup",
+    "name": "Yard cleanup",
+    "standard_duration_hours": 2.5,
+    "base_price": 175.0
+  }
+]

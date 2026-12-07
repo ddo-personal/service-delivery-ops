@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ e.id }} · Experiments{% endblock %}
+{% block header_right %}<div class="sim" title="Simulator control, demo only.">Simulated now: <strong>{{ now }}</strong></div>{% endblock %}
+{% macro pct(x) %}{{ fmt(x, "rate") if x is not none else "—" }}{% endmacro %}
+{% block main %}
+{% if msg %}<p class="ok">{{ msg }}</p>{% endif %}
+{% if err %}<p class="err">{{ err }}</p>{% endif %}
+{% set s = e.spec %}
+<h2>{{ e.id }} <span class="hint">{{ s.hypothesis }}</span></h2>
+<div class="panel box">
+  <div><span class="tier">T2</span> <span class="tag">{{ e.action }}</span> · status <strong>{{ e.status }}</strong>{% if e.status_note %} <span class="kv">({{ e.status_note }})</span>{% endif %}
+    · approved by {{ e.approved_by }} at {{ e.started_sim }} · from <a href="/queue">{{ e.proposal_id }}</a></div>
+  <div class="kv" style="margin-top:4px">Pre-registered spec hash <code>{{ e.spec_hash[:16] }}…</code> (<a href="/audit?ref={{ e.id }}">audit log</a>) ·
+    randomized by {{ s.unit }}, 50/50, seed {{ s.seed }} · primary: {{ s.primary_label }} ({{ "higher" if s.direction == "max" else "lower" }} is better) ·
+    guardrails: {% for g in s.guardrails %}{{ g.label }}{% if not loop.last %}; {% endif %}{% endfor %} ·
+    MDE {{ fmt(s.mde, "rate") }} · alpha {{ s.alpha }} · power {{ s.power }} · target {{ fmt(s.n_per_arm, "count") }} per arm ·
+    baseline {{ pct(s.baseline.mean) }} · treatment budget cap {{ fmt(s.treatment_budget_usd, "usd") }}
+    {% if s.params.amount %}· incentive {{ fmt(s.params.amount, "usd") }}{% endif %}{% if s.params.template %} · template {{ s.params.template }}{% endif %} ·
+    enrolment ends {{ e.enrol_end_sim[:16] }} · readout due {{ e.readout_due_sim[:16] }}</div>
+  {% if e.status in ("running", "enrolled") %}
+  <form method="post" action="/experiments/{{ e.id }}/stop" class="inline" style="margin-top:8px">
+    <input type="text" name="who" placeholder="Your name" value="{{ approver }}" required size="14">
+    <input type="text" name="note" placeholder="Reason">
+    <button class="danger">Stop experiment</button>
+  </form>{% endif %}
+</div>
+
+<h2>Enrolment <span class="hint">counts only until the readout (no peeking at effects)</span></h2>
+<div class="panel">
+<table>
+  <tr><th>Arm</th><th class="num">Enrolled</th><th class="num">Action executed</th><th class="num">Outcome known</th><th class="num">Pending</th><th class="num">Spend</th></tr>
+  {% for arm in ("treatment", "control") %}{% set i = interim[arm] %}
+  <tr><td>{{ arm }}</td><td class="num">{{ fmt(i.enrolled, "count") }}</td><td class="num">{{ fmt(i.treated, "count") }}</td>
+      <td class="num">{{ fmt(i.outcome_known, "count") }}</td><td class="num">{{ fmt(i.pending, "count") }}</td><td class="num">{{ fmt(i.cost_usd, "usd") }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+
+{% if e.readout %}
+{% set ro = e.readout %}
+<h2>Readout <span class="hint">randomized · intent-to-treat · as of {{ ro.as_of }} · difference in means, Welch standard error, normal 95% CI</span></h2>
+<div class="panel">
+<table>
+  <tr><th>Metric</th><th class="num">Treatment</th><th class="num">Control</th><th class="num">Lift (abs.)</th><th class="num">95% CI</th><th class="num">p</th><th style="width:280px">Lift and CI <span class="kv">(0 solid · MDE dashed)</span></th></tr>
+  {% for r in [ro.primary] + ro.guardrails %}
+  <tr>
+    <td>{% if loop.first %}<strong>Primary</strong> · {{ s.primary_label }}{% else %}Guardrail · {{ r.label }}{% endif %}
+      <div class="kv">n {{ fmt(r.n_treat, "count") }} vs {{ fmt(r.n_control, "count") }}{% if r.excluded.treatment or r.excluded.control %} · excluded (no outcome) {{ r.excluded.treatment }} / {{ r.excluded.control }}{% endif %}</div></td>
+    <td class="num">{{ pct(r.mean_treat) }}</td><td class="num">{{ pct(r.mean_control) }}</td>
+    <td class="num"><strong>{{ fmt(r.lift, "rate") if r.lift is not none else "—" }}</strong></td>
+    <td class="num">{% if r.ci_low is not none %}{{ fmt(r.ci_low, "rate") }} to {{ fmt(r.ci_high, "rate") }}{% else %}—{% endif %}</td>
+    <td class="num">{{ fmt(r.p_value, "p_value") if r.p_value is not none else "—" }}</td>
+    <td>{% if r.lift is not none %}
+      {% set span = [r.ci_high|abs, r.ci_low|abs, s.mde * 1.4, 0.02]|max %}
+      {% set mde_signed = s.mde if r.direction == "max" else -s.mde %}
+      <svg width="260" height="26" role="img" aria-label="Lift {{ fmt(r.lift, 'rate') }}, 95% CI {{ fmt(r.ci_low, 'rate') }} to {{ fmt(r.ci_high, 'rate') }}">
+        <line x1="130" x2="130" y1="2" y2="24" stroke="var(--axis)" stroke-width="1"/>
+        {% if loop.first %}<line x1="{{ 130 + mde_signed / span * 120 }}" x2="{{ 130 + mde_signed / span * 120 }}" y1="2" y2="24" stroke="var(--axis)" stroke-dasharray="3 3"/>{% endif %}
+        <line x1="{{ 130 + r.ci_low / span * 120 }}" x2="{{ 130 + r.ci_high / span * 120 }}" y1="13" y2="13" stroke="var(--text-secondary)" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="{{ 130 + r.lift / span * 120 }}" cy="13" r="5" fill="var(--accent)" stroke="var(--surface-1)" stroke-width="2"><title>Lift {{ fmt(r.lift, "rate") }}</title></circle>
+      </svg>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+<div class="panel box" style="margin-top:12px">
+  <div>Pre-registered rule recommends: <strong style="font-size:15px">{{ ro.recommendation }}</strong> <span class="kv">· {{ ro.reason }}</span></div>
+  <div class="kv">Treated {{ fmt(ro.treated, "count") }}{% if ro.treatment_exec_failed %} (action could not run for {{ fmt(ro.treatment_exec_failed, "count") }} treatment units, e.g. already claimed; kept in the treatment arm, intent-to-treat){% endif %} · spend {{ fmt(ro.cost_usd, "usd") }}{% if ro.cost_per_treated_usd is not none %} · {{ fmt(ro.cost_per_treated_usd, "usd") }} per treated unit{% endif %}</div>
+  {% if e.status == "ready" %}
+  <form method="post" action="/experiments/{{ e.id }}/decide" class="inline" style="margin-top:8px">
+    <input type="text" name="who" placeholder="Your name (decider)" value="{{ approver }}" required>
+    <input type="text" name="note" placeholder="Note">
+    {% for d in ("ship", "iterate", "stop") %}<button name="decision" value="{{ d }}" {% if d == ro.recommendation %}class="primary"{% endif %}>Record: {{ d }}</button>{% endfor %}
+  </form>
+  <div class="kv">A person records the decision. Shipping would be a new policy proposal, approved separately.</div>
+  {% elif e.decision %}
+  <div style="margin-top:6px">Decision: <strong>{{ e.decision }}</strong> by {{ e.decided_by }} at {{ e.decided_sim }}{% if e.decision_note %} · {{ e.decision_note }}{% endif %}</div>
+  {% endif %}
+</div>
+{% endif %}
+
+<h2>Assignments <span class="hint">first 200</span></h2>
+<div class="panel">
+<table>
+  <tr><th>Unit</th><th>Arm</th><th>Enrolled (sim)</th><th>Action</th><th class="num">Cost</th></tr>
+  {% for a in assignments %}
+  <tr><td class="id">{{ a.unit_id }}</td><td>{{ a.arm }}</td><td class="kv">{{ a.enrolled_sim }}</td>
+      <td class="kv">{% if a.arm == "treatment" %}{{ a.exec_status }} {{ a.sim_action_id or "" }}{% if a.detail and a.detail.to_pro_id %} → {{ a.detail.to_pro_id }}{% endif %}{% else %}none (control){% endif %}</td>
+      <td class="num">{{ fmt(a.cost_usd or 0, "usd") }}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">No units enrolled yet. Enrolment runs after each sync; advance the simulated clock.</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}
