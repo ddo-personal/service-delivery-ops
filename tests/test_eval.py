@@ -62,3 +62,34 @@ def test_at_risk_scorer_smoke(tmp_path, clock):
         assert x["true_positives"] <= x["flagged"]
         assert x["precision"] is None or 0 <= x["precision"] <= 1
     assert r["all_rules"]["flagged"] >= r["claim_only_R1"]["flagged"]     # R1 is a subset of all rules
+
+
+def test_agents_scorer_stops_on_fatal_api_error(tmp_path, monkeypatch, capsys, clock):
+    """A billing or sign-in refusal stops the run at once, prints the reason, writes nothing and
+    leaves the hold-out unused when no run reached the model."""
+    from eval import score_agents
+    from ops.agents import analysis
+    from ops.agents.llm import LLMError
+
+    class Refused:
+        name, model = "anthropic", "claude-opus-5-5"
+
+        def create(self, system, tools, messages):
+            raise LLMError("bad request: 400 Your credit balance is too low to access the Anthropic API.")
+
+    calls = []
+    monkeypatch.setattr(analysis, "make_llm", lambda mode: calls.append(mode) or Refused())
+    monkeypatch.setattr(harness, "RESULTS", tmp_path / "results")
+    monkeypatch.setattr(harness, "HOLDOUT_LOG", tmp_path / "holdout_runs.json")
+    try:
+        with pytest.raises(SystemExit) as e:
+            score_agents.main(["--mode", "live", "--seeds", "3", "--max-runs", "8"])
+    finally:
+        harness.SeedWorld.reset_default()
+    assert e.value.code == 2
+    assert len(calls) == 1                                          # stopped at the first refusal
+    out = capsys.readouterr()
+    assert "credit balance is too low" in out.out and "nothing written" in out.err
+    assert not (tmp_path / "results").exists() and not (tmp_path / "holdout_runs.json").exists()
+    assert score_agents.FATAL_API_ERROR.search("authentication failed: run `ant auth login`")
+    assert not score_agents.FATAL_API_ERROR.search("rate limited after SDK retries; try again later")

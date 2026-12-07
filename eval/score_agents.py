@@ -28,6 +28,8 @@ Usage: python -m eval.score_agents --mode offline --seeds 1-20   (hold-out: --ho
 """
 
 import argparse
+import re
+import sys
 import tempfile
 
 from eval.harness import SeedWorld, mean, seeds_from_args, write_result
@@ -43,9 +45,33 @@ REGION_ACTIONS = {"recruit_pros"}
 STANDARD_ORDER = ["S1", "S3", "S2", "S5", "S4", "NS"]
 
 
+# API errors that would fail every later run too (billing, sign-in, access, model name): stop at the first.
+FATAL_API_ERROR = re.compile(r"credit balance|billing|authentication failed|permission denied|"
+                             r"model or endpoint not found", re.I)
+
+
+class FatalApiError(Exception):
+    """The Claude API refused a run for a reason no retry fixes. Carries the seed's partial results."""
+
+    def __init__(self, reason: str, partial: dict):
+        super().__init__(reason)
+        self.reason, self.partial = reason, partial
+
+
+def reached_model(res: dict) -> bool:
+    """Did this run get a response from the model (so it was billed and its result is meaningful)?"""
+    return res.get("status") != "error" or bool(res.get("cost_usd")) or bool(res.get("tool_calls"))
+
+
+def check_fatal(res: dict, partial: dict):
+    err = res.get("error") or ""
+    if res.get("status") == "error" and FATAL_API_ERROR.search(err):
+        raise FatalApiError(err, partial)
+
+
 class Budget:
     def __init__(self, max_runs):
-        self.left, self.cost = max_runs, 0.0
+        self.left, self.cost, self.reached = max_runs, 0.0, 0
 
     def take(self):
         if self.left is not None:
@@ -100,10 +126,14 @@ def score_seed(sw: SeedWorld, mode: str, budget: Budget) -> dict:
             continue
         a = analysis.run(f, eng, analysis.make_llm(mode))
         budget.cost += a.get("cost_usd") or 0.0
+        budget.reached += reached_model(a)
         d = a["diagnosis"]
         r = out[label] = {"finding": f["finding_id"], "analysis": {
             "status": a["status"], "accepted": a["status"] == "accepted", "retries": max(0, len(a["drafts"]) - 1),
             "cost_usd": a.get("cost_usd"), "tool_calls": len(a.get("tool_calls", []))}}
+        if a.get("error"):
+            r["analysis"]["error"] = a["error"]
+        check_fatal(a, out)
         if not d:
             continue
         reg = FactRegistry.from_json(a["facts"])
@@ -119,9 +149,13 @@ def score_seed(sw: SeedWorld, mode: str, budget: Budget) -> dict:
             continue
         i = intervention.run(eng, intervention.make_llm(mode), ex.actions, analysis_result=a)
         budget.cost += i.get("cost_usd") or 0.0
+        budget.reached += reached_model(i)
         ri = r["intervention"] = {"status": i["status"], "accepted": i["status"] == "accepted",
                                   "retries": max(0, len(i["drafts"]) - 1), "cost_usd": i.get("cost_usd"),
                                   "candidates": len(i["candidates"])}
+        if i.get("error"):
+            ri["error"] = i["error"]
+        check_fatal(i, out)
         if i["status"] != "accepted":
             continue
         cands = {c["candidate_id"]: c for c in i["candidates"]}
@@ -138,26 +172,46 @@ def score_seed(sw: SeedWorld, mode: str, budget: Budget) -> dict:
     return out
 
 
-def main():
+def seed_line(s, rows: dict, mode: str, budget: Budget) -> str:
+    line = f"seed {s}: " + "  ".join(
+        f"{k}: rc={v.get('analysis', {}).get('root_cause')} ok={v.get('analysis', {}).get('accepted')}"
+        f" iv={v.get('intervention', {}).get('picks')} fit={v.get('intervention', {}).get('fit_ok')}"
+        for k, v in rows.items()) + (f"  cost so far ${budget.cost:.2f}" if mode == "live" else "")
+    errs = [f"  {k} {part}: {v[part]['error']}" for k, v in rows.items()
+            for part in ("analysis", "intervention") if v.get(part, {}).get("error")]
+    return "\n".join([line, *errs])
+
+
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["offline", "live"], default="offline")
     ap.add_argument("--seeds", default="1-20")
     ap.add_argument("--max-runs", type=int, help="live: maximum agent runs (each is billed)")
     ap.add_argument("--holdout", action="store_true")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     if a.mode == "live" and not a.max_runs:
         raise SystemExit("live mode is billed: pass --max-runs N (start with --seeds 1 --max-runs 8)")
     seeds = seeds_from_args(a.seeds, a.holdout, f"agents_{a.mode}")
     budget = Budget(a.max_runs if a.mode == "live" else None)
-    per = {}
+    per, stopped = {}, None
     with tempfile.TemporaryDirectory() as tmp:
         for s in seeds:
-            per[s] = score_seed(SeedWorld(s, tmp), a.mode, budget)
-            print(f"seed {s}: " + "  ".join(
-                f"{k}: rc={v.get('analysis', {}).get('root_cause')} ok={v.get('analysis', {}).get('accepted')}"
-                f" iv={v.get('intervention', {}).get('picks')} fit={v.get('intervention', {}).get('fit_ok')}"
-                for k, v in per[s].items()) + (f"  cost so far ${budget.cost:.2f}" if a.mode == "live" else ""))
+            try:
+                per[s] = score_seed(SeedWorld(s, tmp), a.mode, budget)
+            except FatalApiError as e:
+                per[s], stopped = e.partial, e.reason
+            print(seed_line(s, per[s], a.mode, budget))
+            if stopped:
+                break
     SeedWorld.reset_default()
+    if stopped:
+        print(f"stopped: the Claude API refused the run, and every later run would fail the same way:\n  {stopped}")
+        if not budget.reached:
+            # Nothing reached the model: no result is written and a hold-out run is not used up.
+            print(f"no run reached the model (cost ${budget.cost:.2f}); nothing written"
+                  + ("; the hold-out run is still available" if a.holdout else ""), file=sys.stderr)
+            raise SystemExit(2)
+        seeds = [s for s in seeds if s in per]
     an = [v["analysis"] for s in seeds for v in per[s].values() if "analysis" in v]
     iv = [v["intervention"] for s in seeds for v in per[s].values() if "intervention" in v]
     labels = sorted({k for s in seeds for k in per[s]})
@@ -179,6 +233,8 @@ def main():
                          "experiments_ok_rate": mean([float(x["experiments_ok"]) for x in iv if x.get("experiments_ok") is not None])},
         "cost_usd": budget.cost,
     }
+    if stopped:
+        summary["stopped"] = f"stopped early after a fatal API error: {stopped}"
     if a.mode == "offline":
         summary["note"] = ("offline stand-in agents: mechanics only. The stand-in never names a cause, so root-cause "
                            "and fit scores say nothing about Claude; they need --mode live.")

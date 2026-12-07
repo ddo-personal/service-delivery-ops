@@ -99,6 +99,8 @@ def main():
         L += [f"## Agents ({mode}, n={len(g['seeds'])} seeds)", ""]
         if s.get("note"):
             L += [f"> {s['note']}", ""]
+        if s.get("stopped"):
+            L += [f"> **Partial run:** {s['stopped']}", ""]
         L += ["| | Analysis | Intervention |", "|---|---|---|",
               f"| Runs | {an['runs']} | {iv['runs']} |",
               f"| Accepted by the verifier | {pct(an['accepted_rate'])} | {pct(iv['accepted_rate'])} |",
