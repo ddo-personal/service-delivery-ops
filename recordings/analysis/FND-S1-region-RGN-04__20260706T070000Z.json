@@ -1,0 +1,6909 @@
+{
+ "kind": "analysis",
+ "finding_id": "FND-S1-region-RGN-04",
+ "finding": {
+  "finding_id": "FND-S1-region-RGN-04",
+  "detector": "slice_concentration",
+  "standard": "S1",
+  "standard_name": "Claim lead time",
+  "definition": "Jobs claimed by a Pro at least 24 h before the promised window starts",
+  "owner": "Supply / Pro Ops",
+  "dimension": "region",
+  "slice": "RGN-04",
+  "compared_with": "all other jobs",
+  "window": {
+   "from": {
+    "fact": "F319",
+    "display": "2026-06-08T07:00:00Z"
+   },
+   "to": {
+    "fact": "F320",
+    "display": "2026-07-06T07:00:00Z"
+   },
+   "days": {
+    "fact": "F321",
+    "display": "28"
+   }
+  },
+  "facts": {
+   "jobs": {
+    "fact": "F311",
+    "display": "382"
+   },
+   "misses": {
+    "fact": "F312",
+    "display": "95"
+   },
+   "miss_rate": {
+    "fact": "F313",
+    "display": "24.9%"
+   },
+   "rest_miss_rate": {
+    "fact": "F314",
+    "display": "2.3%"
+   },
+   "ratio": {
+    "fact": "F315",
+    "display": "10.8\u00d7"
+   },
+   "p_value": {
+    "fact": "F316",
+    "display": "<0.001"
+   },
+   "q_value": {
+    "fact": "F317",
+    "display": "<0.001"
+   },
+   "onset_week_start": {
+    "fact": "F318",
+    "display": "2026-06-08"
+   }
+  },
+  "sample_job_ids": [
+   "JOB-006815",
+   "JOB-006846",
+   "JOB-006847",
+   "JOB-007115",
+   "JOB-007117",
+   "JOB-007135",
+   "JOB-007202",
+   "JOB-007266"
+  ],
+  "detector_thresholds": {
+   "min_n": {
+    "fact": "F322",
+    "display": "30.00"
+   },
+   "min_ratio": {
+    "fact": "F323",
+    "display": "2.00"
+   },
+   "max_q_value": {
+    "fact": "F324",
+    "display": "0.01"
+   },
+   "max_slice_share": {
+    "fact": "F325",
+    "display": "0.50"
+   }
+  }
+ },
+ "recorded_at": "2026-12-08T02:13:41Z",
+ "mode": "claude_code",
+ "model_requested": "claude-opus-5-5",
+ "models_used": [
+  "claude-opus-5-5"
+ ],
+ "settings": {
+  "runner": "Claude Code subagent (.claude/agents/root-cause.md)",
+  "max_verifier_retries": 2
+ },
+ "status": "accepted",
+ "error": null,
+ "diagnosis": {
+  "summary": {
+   "text": "In region RGN-04, S1 claim lead time misses reached {F52} of {F50} jobs over the last {F47} days, against {F53} in all other regions ({F54}, p {F55}). The weekly trend shows an onset in the week of {F139}, with the miss rate going from {F140} before to {F141} after. Over the same weeks active Pros in the region went from {F145} to {F187} after {F192} Pros were lost, while jobs scheduled stayed between {F147} and {F189} per week. The most likely cause is lost Pro capacity (observational). Weather, service mix and Pro pay do not explain it.",
+   "cites": [
+    "F52",
+    "F50",
+    "F47",
+    "F53",
+    "F54",
+    "F55",
+    "F139",
+    "F140",
+    "F141",
+    "F145",
+    "F187",
+    "F192",
+    "F147",
+    "F189"
+   ]
+  },
+  "hypotheses": [
+   {
+    "id": "H1",
+    "category": "capacity",
+    "status": "supported",
+    "text": "Lost Pro capacity in RGN-04: {F192} Pros churned (dates from {F193} to {F199}). Active Pros fell from {F145} to {F187} and stated daily capacity from {F146} to {F188}, while jobs per active Pro rose from {F148} to {F190}. The weekly S1 miss rate rose with it, from {F149} to {F191}. Every sampled miss among the {F296} matching jobs were cancelled by the system as no_pro_available and were never claimed (JOB-006815, JOB-008225, JOB-009479).",
+    "cites": [
+     "F192",
+     "F193",
+     "F199",
+     "F145",
+     "F187",
+     "F146",
+     "F188",
+     "F148",
+     "F190",
+     "F149",
+     "F191",
+     "F296"
+    ]
+   },
+   {
+    "id": "H2",
+    "category": "weather",
+    "status": "rejected",
+    "text": "Weather: RGN-04 had {F244} severe-alert days in the window, against a fleet mean of {F245} per region, and {F246} S2 jobs were excused for weather.",
+    "cites": [
+     "F244",
+     "F245",
+     "F246"
+    ]
+   },
+   {
+    "id": "H3",
+    "category": "demand_mix",
+    "status": "rejected",
+    "text": "Service mix: given its service mix, RGN-04 would be expected to miss at {F211}, but it actually missed at {F210}. That is {F213} the expected rate (p {F215}). Mow jobs, {F216} of the region's jobs, missed at {F218} in RGN-04 against {F219} elsewhere.",
+    "cites": [
+     "F211",
+     "F210",
+     "F213",
+     "F215",
+     "F216",
+     "F218",
+     "F219"
+    ]
+   },
+   {
+    "id": "H4",
+    "category": "pricing",
+    "status": "rejected",
+    "text": "Pro pay: hedge_trim is the only low-paid service, at {F274} of fleet payout per hour with a median offer-to-claim time of {F276}. It is only {F224} of RGN-04 jobs, against {F225} elsewhere. Mow pays {F280} of fleet, and its median offer-to-claim time is {F282}.",
+    "cites": [
+     "F274",
+     "F276",
+     "F224",
+     "F225",
+     "F280",
+     "F282"
+    ]
+   }
+  ],
+  "root_cause": {
+   "category": "capacity",
+   "confidence": "high",
+   "evidence_type": "observational",
+   "text": "Observational: RGN-04 lost {F192} Pros, and active Pros fell from {F145} to {F187} while demand held (jobs scheduled went from {F147} to {F189} per week). Jobs then went unclaimed, and the S1 miss rate rose from {F140} to {F141} from the week of {F139}. Mix ({F213} observed vs expected) and weather ({F244} severe days) do not account for it.",
+   "cites": [
+    "F192",
+    "F145",
+    "F187",
+    "F147",
+    "F189",
+    "F140",
+    "F141",
+    "F139",
+    "F213",
+    "F244"
+   ]
+  },
+  "recommendations": [
+   {
+    "action": "recruit_pros",
+    "target": "RGN-04",
+    "priority": "this_week",
+    "text": "Recruit Pros for RGN-04. It is intended to restore capacity that fell from {F146} to {F188} stated daily slots after {F192} Pros were lost. Its effect on S1 is uncertain, because the evidence is observational.",
+    "cites": [
+     "F146",
+     "F188",
+     "F192"
+    ]
+   },
+   {
+    "action": "monitor",
+    "target": "RGN-04",
+    "priority": "now",
+    "text": "Monitor RGN-04 daily for unclaimed jobs while recruiting is under way. Unclaimed jobs over the next days are {F203}, {F206} and {F209}, so no job-level incentive is warranted yet. Jobs per active Pro reached {F190}, and the weekly S1 miss rate reached {F191}.",
+    "cites": [
+     "F203",
+     "F206",
+     "F209",
+     "F190",
+     "F191"
+    ]
+   },
+   {
+    "action": "contact_customer",
+    "target": "JOB-006815",
+    "priority": "this_week",
+    "text": "Contact the customer of JOB-006815, a job cancelled with no Pro available, and of similar failed RGN-04 jobs. Observationally, customers there churned at {F299} after a failed job, against {F301} with none ({F302}, p {F303}). This is an association, not a causal estimate.",
+    "cites": [
+     "F299",
+     "F301",
+     "F302",
+     "F303"
+    ]
+   }
+  ],
+  "sample_job_ids": [
+   "JOB-006815",
+   "JOB-008225",
+   "JOB-009479"
+  ]
+ },
+ "drafts": [
+  {
+   "diagnosis": {
+    "summary": {
+     "text": "In region RGN-04, S1 claim lead time misses reached {F52} of {F50} jobs over the last {F47} days, against {F53} in all other regions ({F54}, p {F55}). The weekly trend shows an onset in the week of {F139}, with the miss rate going from {F140} before to {F141} after. Over the same weeks active Pros in the region went from {F145} to {F187} after {F192} Pros were lost, while jobs scheduled stayed between {F147} and {F189} per week. The most likely cause is lost Pro capacity (observational). Weather, service mix and Pro pay do not explain it.",
+     "cites": [
+      "F52",
+      "F50",
+      "F47",
+      "F53",
+      "F54",
+      "F55",
+      "F139",
+      "F140",
+      "F141",
+      "F145",
+      "F187",
+      "F192",
+      "F147",
+      "F189"
+     ]
+    },
+    "hypotheses": [
+     {
+      "id": "H1",
+      "category": "capacity",
+      "status": "supported",
+      "text": "Lost Pro capacity in RGN-04: {F192} Pros churned (dates from {F193} to {F199}). Active Pros fell from {F145} to {F187} and stated daily capacity from {F146} to {F188}, while jobs per active Pro rose from {F148} to {F190}. The weekly S1 miss rate rose with it, from {F149} to {F191}. All three sampled misses among the {F296} matching jobs were cancelled by the system as no_pro_available and were never claimed (JOB-006815, JOB-008225, JOB-009479).",
+      "cites": [
+       "F192",
+       "F193",
+       "F199",
+       "F145",
+       "F187",
+       "F146",
+       "F188",
+       "F148",
+       "F190",
+       "F149",
+       "F191",
+       "F296"
+      ]
+     },
+     {
+      "id": "H2",
+      "category": "weather",
+      "status": "rejected",
+      "text": "Weather: RGN-04 had {F244} severe-alert days in the window, against a fleet mean of {F245} per region, and {F246} S2 jobs were excused for weather.",
+      "cites": [
+       "F244",
+       "F245",
+       "F246"
+      ]
+     },
+     {
+      "id": "H3",
+      "category": "demand_mix",
+      "status": "rejected",
+      "text": "Service mix: given its service mix, RGN-04 would be expected to miss at {F211}, but it actually missed at {F210}. That is {F213} the expected rate (p {F215}). Mow jobs, {F216} of the region's jobs, missed at {F218} in RGN-04 against {F219} elsewhere.",
+      "cites": [
+       "F211",
+       "F210",
+       "F213",
+       "F215",
+       "F216",
+       "F218",
+       "F219"
+      ]
+     },
+     {
+      "id": "H4",
+      "category": "pricing",
+      "status": "rejected",
+      "text": "Pro pay: hedge_trim is the only low-paid service, at {F274} of fleet payout per hour with a median offer-to-claim time of {F276}. It is only {F224} of RGN-04 jobs, against {F225} elsewhere. Mow pays {F280} of fleet, and its median offer-to-claim time is {F282}.",
+      "cites": [
+       "F274",
+       "F276",
+       "F224",
+       "F225",
+       "F280",
+       "F282"
+      ]
+     }
+    ],
+    "root_cause": {
+     "category": "capacity",
+     "confidence": "high",
+     "evidence_type": "observational",
+     "text": "Observational: RGN-04 lost {F192} Pros, and active Pros fell from {F145} to {F187} while demand held (jobs scheduled went from {F147} to {F189} per week). Jobs then went unclaimed, and the S1 miss rate rose from {F140} to {F141} from the week of {F139}. Mix ({F213} observed vs expected) and weather ({F244} severe days) do not account for it.",
+     "cites": [
+      "F192",
+      "F145",
+      "F187",
+      "F147",
+      "F189",
+      "F140",
+      "F141",
+      "F139",
+      "F213",
+      "F244"
+     ]
+    },
+    "recommendations": [
+     {
+      "action": "recruit_pros",
+      "target": "RGN-04",
+      "priority": "this_week",
+      "text": "Recruit Pros for RGN-04. It is intended to restore capacity that fell from {F146} to {F188} stated daily slots after {F192} Pros were lost. The expected effect on S1 is not proven.",
+      "cites": [
+       "F146",
+       "F188",
+       "F192"
+      ]
+     },
+     {
+      "action": "offer_incentive",
+      "target": "RGN-04",
+      "priority": "now",
+      "text": "Offer claim incentives for at-risk unclaimed jobs in RGN-04 while capacity is short. Jobs per active Pro reached {F190}, and the weekly S1 miss rate reached {F191}. This is intended to get jobs claimed earlier and is not proven.",
+      "cites": [
+       "F190",
+       "F191"
+      ]
+     },
+     {
+      "action": "contact_customer",
+      "target": "RGN-04",
+      "priority": "this_week",
+      "text": "Contact RGN-04 customers whose jobs failed. Observationally, customers there churned at {F299} after a failed job, against {F301} with none ({F302}, p {F303}). This is an association, not a causal estimate.",
+      "cites": [
+       "F299",
+       "F301",
+       "F302",
+       "F303"
+      ]
+     }
+    ],
+    "sample_job_ids": [
+     "JOB-006815",
+     "JOB-008225",
+     "JOB-009479"
+    ]
+   },
+   "errors": [
+    "recommendations[1]: target 'RGN-04' is not a valid job returned by a tool",
+    "recommendations[2]: target 'RGN-04' is not a valid job returned by a tool",
+    "recommendations[0]: effectiveness claim ('proven'); without a randomized test, describe expected effects as uncertain and observational",
+    "recommendations[1]: effectiveness claim ('proven'); without a randomized test, describe expected effects as uncertain and observational",
+    "hypotheses[0]: number word 'three' (quantities must come from a fact placeholder)"
+   ]
+  },
+  {
+   "diagnosis": {
+    "summary": {
+     "text": "In region RGN-04, S1 claim lead time misses reached {F52} of {F50} jobs over the last {F47} days, against {F53} in all other regions ({F54}, p {F55}). The weekly trend shows an onset in the week of {F139}, with the miss rate going from {F140} before to {F141} after. Over the same weeks active Pros in the region went from {F145} to {F187} after {F192} Pros were lost, while jobs scheduled stayed between {F147} and {F189} per week. The most likely cause is lost Pro capacity (observational). Weather, service mix and Pro pay do not explain it.",
+     "cites": [
+      "F52",
+      "F50",
+      "F47",
+      "F53",
+      "F54",
+      "F55",
+      "F139",
+      "F140",
+      "F141",
+      "F145",
+      "F187",
+      "F192",
+      "F147",
+      "F189"
+     ]
+    },
+    "hypotheses": [
+     {
+      "id": "H1",
+      "category": "capacity",
+      "status": "supported",
+      "text": "Lost Pro capacity in RGN-04: {F192} Pros churned (dates from {F193} to {F199}). Active Pros fell from {F145} to {F187} and stated daily capacity from {F146} to {F188}, while jobs per active Pro rose from {F148} to {F190}. The weekly S1 miss rate rose with it, from {F149} to {F191}. Every sampled miss among the {F296} matching jobs were cancelled by the system as no_pro_available and were never claimed (JOB-006815, JOB-008225, JOB-009479).",
+      "cites": [
+       "F192",
+       "F193",
+       "F199",
+       "F145",
+       "F187",
+       "F146",
+       "F188",
+       "F148",
+       "F190",
+       "F149",
+       "F191",
+       "F296"
+      ]
+     },
+     {
+      "id": "H2",
+      "category": "weather",
+      "status": "rejected",
+      "text": "Weather: RGN-04 had {F244} severe-alert days in the window, against a fleet mean of {F245} per region, and {F246} S2 jobs were excused for weather.",
+      "cites": [
+       "F244",
+       "F245",
+       "F246"
+      ]
+     },
+     {
+      "id": "H3",
+      "category": "demand_mix",
+      "status": "rejected",
+      "text": "Service mix: given its service mix, RGN-04 would be expected to miss at {F211}, but it actually missed at {F210}. That is {F213} the expected rate (p {F215}). Mow jobs, {F216} of the region's jobs, missed at {F218} in RGN-04 against {F219} elsewhere.",
+      "cites": [
+       "F211",
+       "F210",
+       "F213",
+       "F215",
+       "F216",
+       "F218",
+       "F219"
+      ]
+     },
+     {
+      "id": "H4",
+      "category": "pricing",
+      "status": "rejected",
+      "text": "Pro pay: hedge_trim is the only low-paid service, at {F274} of fleet payout per hour with a median offer-to-claim time of {F276}. It is only {F224} of RGN-04 jobs, against {F225} elsewhere. Mow pays {F280} of fleet, and its median offer-to-claim time is {F282}.",
+      "cites": [
+       "F274",
+       "F276",
+       "F224",
+       "F225",
+       "F280",
+       "F282"
+      ]
+     }
+    ],
+    "root_cause": {
+     "category": "capacity",
+     "confidence": "high",
+     "evidence_type": "observational",
+     "text": "Observational: RGN-04 lost {F192} Pros, and active Pros fell from {F145} to {F187} while demand held (jobs scheduled went from {F147} to {F189} per week). Jobs then went unclaimed, and the S1 miss rate rose from {F140} to {F141} from the week of {F139}. Mix ({F213} observed vs expected) and weather ({F244} severe days) do not account for it.",
+     "cites": [
+      "F192",
+      "F145",
+      "F187",
+      "F147",
+      "F189",
+      "F140",
+      "F141",
+      "F139",
+      "F213",
+      "F244"
+     ]
+    },
+    "recommendations": [
+     {
+      "action": "recruit_pros",
+      "target": "RGN-04",
+      "priority": "this_week",
+      "text": "Recruit Pros for RGN-04. It is intended to restore capacity that fell from {F146} to {F188} stated daily slots after {F192} Pros were lost. Its effect on S1 is uncertain, because the evidence is observational.",
+      "cites": [
+       "F146",
+       "F188",
+       "F192"
+      ]
+     },
+     {
+      "action": "monitor",
+      "target": "RGN-04",
+      "priority": "now",
+      "text": "Monitor RGN-04 daily for unclaimed jobs while recruiting is under way. Unclaimed jobs over the next days are {F203}, {F206} and {F209}, so no job-level incentive is warranted yet. Jobs per active Pro reached {F190}, and the weekly S1 miss rate reached {F191}.",
+      "cites": [
+       "F203",
+       "F206",
+       "F209",
+       "F190",
+       "F191"
+      ]
+     },
+     {
+      "action": "contact_customer",
+      "target": "JOB-006815",
+      "priority": "this_week",
+      "text": "Contact the customer of JOB-006815, a job cancelled with no Pro available, and of similar failed RGN-04 jobs. Observationally, customers there churned at {F299} after a failed job, against {F301} with none ({F302}, p {F303}). This is an association, not a causal estimate.",
+      "cites": [
+       "F299",
+       "F301",
+       "F302",
+       "F303"
+      ]
+     }
+    ],
+    "sample_job_ids": [
+     "JOB-006815",
+     "JOB-008225",
+     "JOB-009479"
+    ]
+   },
+   "errors": []
+  }
+ ],
+ "tool_calls": [
+  {
+   "round": 0,
+   "name": "list_findings",
+   "input": {},
+   "ok": true,
+   "result_chars": 4597
+  },
+  {
+   "round": 1,
+   "name": "compare_slices",
+   "input": {
+    "standard": "S1",
+    "dimension": "region"
+   },
+   "ok": true,
+   "result_chars": 3832
+  },
+  {
+   "round": 2,
+   "name": "get_trend",
+   "input": {
+    "standard": "S1",
+    "dimension": "region",
+    "slice": "RGN-04"
+   },
+   "ok": true,
+   "result_chars": 2438
+  },
+  {
+   "round": 3,
+   "name": "get_region_capacity",
+   "input": {
+    "region_id": "RGN-04"
+   },
+   "ok": true,
+   "result_chars": 3925
+  },
+  {
+   "round": 4,
+   "name": "get_mix_adjusted",
+   "input": {
+    "standard": "S1",
+    "dimension": "region",
+    "slice": "RGN-04",
+    "by": "service_type"
+   },
+   "ok": true,
+   "result_chars": 2452
+  },
+  {
+   "round": 5,
+   "name": "get_weather",
+   "input": {
+    "region_id": "RGN-04"
+   },
+   "ok": true,
+   "result_chars": 524
+  },
+  {
+   "round": 6,
+   "name": "get_service_economics",
+   "input": {},
+   "ok": true,
+   "result_chars": 3198
+  },
+  {
+   "round": 7,
+   "name": "sample_jobs",
+   "input": {
+    "standard": "S1",
+    "dimension": "region",
+    "slice": "RGN-04",
+    "limit": 3
+   },
+   "ok": true,
+   "result_chars": 1587
+  },
+  {
+   "round": 8,
+   "name": "get_retention_impact",
+   "input": {
+    "dimension": "region",
+    "slice": "RGN-04"
+   },
+   "ok": true,
+   "result_chars": 606
+  },
+  {
+   "round": 9,
+   "name": "list_at_risk",
+   "input": {
+    "region_id": "RGN-04"
+   },
+   "ok": true,
+   "result_chars": 1098
+  }
+ ],
+ "turns": [],
+ "usage": {},
+ "cost_usd": null,
+ "elapsed_s": null,
+ "system_prompt": "Claude Code subagent (.claude/agents/root-cause.md)",
+ "brief": null,
+ "tools": [
+  "compare_slices",
+  "get_mix_adjusted",
+  "get_region_capacity",
+  "get_retention_impact",
+  "get_service_economics",
+  "get_trend",
+  "get_weather",
+  "list_at_risk",
+  "list_findings",
+  "sample_jobs"
+ ],
+ "facts": {
+  "F1": {
+   "id": "F1",
+   "value": 382,
+   "kind": "count",
+   "label": "S1 jobs judged, region=RGN-04",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-006815",
+    "JOB-006846",
+    "JOB-006847",
+    "JOB-007115",
+    "JOB-007117",
+    "JOB-007135",
+    "JOB-007202",
+    "JOB-007266"
+   ],
+   "display": "382"
+  },
+  "F2": {
+   "id": "F2",
+   "value": 0.2486910994764398,
+   "kind": "rate",
+   "label": "S1 miss rate, region=RGN-04",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-006815",
+    "JOB-006846",
+    "JOB-006847",
+    "JOB-007115",
+    "JOB-007117",
+    "JOB-007135",
+    "JOB-007202",
+    "JOB-007266"
+   ],
+   "display": "24.9%"
+  },
+  "F3": {
+   "id": "F3",
+   "value": 0.023031434796140678,
+   "kind": "rate",
+   "label": "S1 miss rate, other jobs",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "2.3%"
+  },
+  "F4": {
+   "id": "F4",
+   "value": 10.79789868402434,
+   "kind": "ratio",
+   "label": "S1 miss-rate ratio, region=RGN-04",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "10.8\u00d7"
+  },
+  "F5": {
+   "id": "F5",
+   "value": 279,
+   "kind": "count",
+   "label": "S1 jobs judged, vertical=landscaping",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-006858",
+    "JOB-006967",
+    "JOB-007141",
+    "JOB-007196",
+    "JOB-007202",
+    "JOB-007260",
+    "JOB-007282",
+    "JOB-007455"
+   ],
+   "display": "279"
+  },
+  "F6": {
+   "id": "F6",
+   "value": 0.1935483870967742,
+   "kind": "rate",
+   "label": "S1 miss rate, vertical=landscaping",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-006858",
+    "JOB-006967",
+    "JOB-007141",
+    "JOB-007196",
+    "JOB-007202",
+    "JOB-007260",
+    "JOB-007282",
+    "JOB-007455"
+   ],
+   "display": "19.4%"
+  },
+  "F7": {
+   "id": "F7",
+   "value": 0.03468033775633293,
+   "kind": "rate",
+   "label": "S1 miss rate, other jobs",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "3.5%"
+  },
+  "F8": {
+   "id": "F8",
+   "value": 5.580925666199158,
+   "kind": "ratio",
+   "label": "S1 miss-rate ratio, vertical=landscaping",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "5.6\u00d7"
+  },
+  "F9": {
+   "id": "F9",
+   "value": 210,
+   "kind": "count",
+   "label": "S1 jobs judged, service_type=hedge_trim",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-006858",
+    "JOB-006967",
+    "JOB-007141",
+    "JOB-007196",
+    "JOB-007202",
+    "JOB-007282",
+    "JOB-007455",
+    "JOB-007579"
+   ],
+   "display": "210"
+  },
+  "F10": {
+   "id": "F10",
+   "value": 0.20952380952380953,
+   "kind": "rate",
+   "label": "S1 miss rate, service_type=hedge_trim",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-006858",
+    "JOB-006967",
+    "JOB-007141",
+    "JOB-007196",
+    "JOB-007202",
+    "JOB-007282",
+    "JOB-007455",
+    "JOB-007579"
+   ],
+   "display": "21.0%"
+  },
+  "F11": {
+   "id": "F11",
+   "value": 0.03692762186115214,
+   "kind": "rate",
+   "label": "S1 miss rate, other jobs",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "3.7%"
+  },
+  "F12": {
+   "id": "F12",
+   "value": 5.673904761904762,
+   "kind": "ratio",
+   "label": "S1 miss-rate ratio, service_type=hedge_trim",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "5.7\u00d7"
+  },
+  "F13": {
+   "id": "F13",
+   "value": 4482,
+   "kind": "count",
+   "label": "S1 jobs judged, all jobs",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "4,482"
+  },
+  "F14": {
+   "id": "F14",
+   "value": 0.04350736278447122,
+   "kind": "rate",
+   "label": "S1 miss rate, all jobs",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "4.4%"
+  },
+  "F15": {
+   "id": "F15",
+   "value": 0.008186046511627907,
+   "kind": "rate",
+   "label": "S1 miss rate, before onset",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "0.8%"
+  },
+  "F16": {
+   "id": "F16",
+   "value": 5.3148198856030175,
+   "kind": "ratio",
+   "label": "S1 miss-rate ratio, all jobs",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "5.3\u00d7"
+  },
+  "F17": {
+   "id": "F17",
+   "value": 126,
+   "kind": "count",
+   "label": "S2 jobs judged, pro_id=PRO-0066",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-006845",
+    "JOB-007129",
+    "JOB-007271",
+    "JOB-007393",
+    "JOB-007571",
+    "JOB-007682",
+    "JOB-007779",
+    "JOB-008188"
+   ],
+   "display": "126"
+  },
+  "F18": {
+   "id": "F18",
+   "value": 0.16666666666666666,
+   "kind": "rate",
+   "label": "S2 miss rate, pro_id=PRO-0066",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-006845",
+    "JOB-007129",
+    "JOB-007271",
+    "JOB-007393",
+    "JOB-007571",
+    "JOB-007682",
+    "JOB-007779",
+    "JOB-008188"
+   ],
+   "display": "16.7%"
+  },
+  "F19": {
+   "id": "F19",
+   "value": 0.04998466727997547,
+   "kind": "rate",
+   "label": "S2 miss rate, other jobs",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "5.0%"
+  },
+  "F20": {
+   "id": "F20",
+   "value": 3.3343558282208585,
+   "kind": "ratio",
+   "label": "S2 miss-rate ratio, pro_id=PRO-0066",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "3.3\u00d7"
+  },
+  "F21": {
+   "id": "F21",
+   "value": 88,
+   "kind": "count",
+   "label": "S3 jobs judged, pro_id=PRO-0069",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-007048",
+    "JOB-007179",
+    "JOB-007216",
+    "JOB-007251",
+    "JOB-007255",
+    "JOB-007281",
+    "JOB-007489",
+    "JOB-007498"
+   ],
+   "display": "88"
+  },
+  "F22": {
+   "id": "F22",
+   "value": 0.20454545454545456,
+   "kind": "rate",
+   "label": "S3 miss rate, pro_id=PRO-0069",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-007048",
+    "JOB-007179",
+    "JOB-007216",
+    "JOB-007251",
+    "JOB-007255",
+    "JOB-007281",
+    "JOB-007489",
+    "JOB-007498"
+   ],
+   "display": "20.5%"
+  },
+  "F23": {
+   "id": "F23",
+   "value": 0.01780325890162945,
+   "kind": "rate",
+   "label": "S3 miss rate, other jobs",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "1.8%"
+  },
+  "F24": {
+   "id": "F24",
+   "value": 11.489214175654855,
+   "kind": "ratio",
+   "label": "S3 miss-rate ratio, pro_id=PRO-0069",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "11.5\u00d7"
+  },
+  "F25": {
+   "id": "F25",
+   "value": 519,
+   "kind": "count",
+   "label": "S3 jobs judged, region=RGN-05",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-006990",
+    "JOB-006995",
+    "JOB-007048",
+    "JOB-007160",
+    "JOB-007179",
+    "JOB-007216",
+    "JOB-007251",
+    "JOB-007255"
+   ],
+   "display": "519"
+  },
+  "F26": {
+   "id": "F26",
+   "value": 0.046242774566473986,
+   "kind": "rate",
+   "label": "S3 miss rate, region=RGN-05",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-006990",
+    "JOB-006995",
+    "JOB-007048",
+    "JOB-007160",
+    "JOB-007179",
+    "JOB-007216",
+    "JOB-007251",
+    "JOB-007255"
+   ],
+   "display": "4.6%"
+  },
+  "F27": {
+   "id": "F27",
+   "value": 0.018383628165105793,
+   "kind": "rate",
+   "label": "S3 miss rate, other jobs",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "1.8%"
+  },
+  "F28": {
+   "id": "F28",
+   "value": 2.515432435380085,
+   "kind": "ratio",
+   "label": "S3 miss-rate ratio, region=RGN-05",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "2.5\u00d7"
+  },
+  "F29": {
+   "id": "F29",
+   "value": 399,
+   "kind": "count",
+   "label": "NS jobs judged, region=RGN-04",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-005490",
+    "JOB-005507",
+    "JOB-005548",
+    "JOB-005861",
+    "JOB-006104",
+    "JOB-006201",
+    "JOB-006453",
+    "JOB-006502"
+   ],
+   "display": "399"
+  },
+  "F30": {
+   "id": "F30",
+   "value": 0.2781954887218045,
+   "kind": "rate",
+   "label": "NS miss rate, region=RGN-04",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-005490",
+    "JOB-005507",
+    "JOB-005548",
+    "JOB-005861",
+    "JOB-006104",
+    "JOB-006201",
+    "JOB-006453",
+    "JOB-006502"
+   ],
+   "display": "27.8%"
+  },
+  "F31": {
+   "id": "F31",
+   "value": 0.09401159047005796,
+   "kind": "rate",
+   "label": "NS miss rate, other jobs",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "9.4%"
+  },
+  "F32": {
+   "id": "F32",
+   "value": 2.9591616026367284,
+   "kind": "ratio",
+   "label": "NS miss-rate ratio, region=RGN-04",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "3.0\u00d7"
+  },
+  "F33": {
+   "id": "F33",
+   "value": 242,
+   "kind": "count",
+   "label": "NS jobs judged, vertical=landscaping",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-005548",
+    "JOB-006073",
+    "JOB-006075",
+    "JOB-006196",
+    "JOB-006753",
+    "JOB-006809",
+    "JOB-006839",
+    "JOB-006858"
+   ],
+   "display": "242"
+  },
+  "F34": {
+   "id": "F34",
+   "value": 0.25206611570247933,
+   "kind": "rate",
+   "label": "NS miss rate, vertical=landscaping",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-005548",
+    "JOB-006073",
+    "JOB-006075",
+    "JOB-006196",
+    "JOB-006753",
+    "JOB-006809",
+    "JOB-006839",
+    "JOB-006858"
+   ],
+   "display": "25.2%"
+  },
+  "F35": {
+   "id": "F35",
+   "value": 0.10481152313821636,
+   "kind": "rate",
+   "label": "NS miss rate, other jobs",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "10.5%"
+  },
+  "F36": {
+   "id": "F36",
+   "value": 2.4049465951379827,
+   "kind": "ratio",
+   "label": "NS miss-rate ratio, vertical=landscaping",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "2.4\u00d7"
+  },
+  "F37": {
+   "id": "F37",
+   "value": 185,
+   "kind": "count",
+   "label": "NS jobs judged, service_type=hedge_trim",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-005548",
+    "JOB-006073",
+    "JOB-006753",
+    "JOB-006809",
+    "JOB-006839",
+    "JOB-006858",
+    "JOB-006967",
+    "JOB-006990"
+   ],
+   "display": "185"
+  },
+  "F38": {
+   "id": "F38",
+   "value": 0.25405405405405407,
+   "kind": "rate",
+   "label": "NS miss rate, service_type=hedge_trim",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-005548",
+    "JOB-006073",
+    "JOB-006753",
+    "JOB-006809",
+    "JOB-006839",
+    "JOB-006858",
+    "JOB-006967",
+    "JOB-006990"
+   ],
+   "display": "25.4%"
+  },
+  "F39": {
+   "id": "F39",
+   "value": 0.10722891566265061,
+   "kind": "rate",
+   "label": "NS miss rate, other jobs",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "10.7%"
+  },
+  "F40": {
+   "id": "F40",
+   "value": 2.3692681445490433,
+   "kind": "ratio",
+   "label": "NS miss-rate ratio, service_type=hedge_trim",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "2.4\u00d7"
+  },
+  "F41": {
+   "id": "F41",
+   "value": 96,
+   "kind": "count",
+   "label": "NS jobs judged, pro_id=PRO-0066",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-006642",
+    "JOB-006735",
+    "JOB-006845",
+    "JOB-007129",
+    "JOB-007271",
+    "JOB-007393",
+    "JOB-007571",
+    "JOB-007682"
+   ],
+   "display": "96"
+  },
+  "F42": {
+   "id": "F42",
+   "value": 0.19791666666666666,
+   "kind": "rate",
+   "label": "NS miss rate, pro_id=PRO-0066",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [
+    "JOB-006642",
+    "JOB-006735",
+    "JOB-006845",
+    "JOB-007129",
+    "JOB-007271",
+    "JOB-007393",
+    "JOB-007571",
+    "JOB-007682"
+   ],
+   "display": "19.8%"
+  },
+  "F43": {
+   "id": "F43",
+   "value": 0.0737905695039804,
+   "kind": "rate",
+   "label": "NS miss rate, other jobs",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "7.4%"
+  },
+  "F44": {
+   "id": "F44",
+   "value": 2.682140387275242,
+   "kind": "ratio",
+   "label": "NS miss-rate ratio, pro_id=PRO-0066",
+   "source": {
+    "service": "ops",
+    "endpoint": "monitoring (GET /v1/jobs, /v1/events, /v1/alerts, /v1/tickets)",
+    "query": {},
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.monitoring.run"
+   },
+   "sample_ids": [],
+   "display": "2.7\u00d7"
+  },
+  "F45": {
+   "id": "F45",
+   "value": "2026-06-08T07:00:00Z",
+   "kind": "date",
+   "label": "window start",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "2026-06-08T07:00:00Z"
+  },
+  "F46": {
+   "id": "F46",
+   "value": "2026-07-06T07:00:00Z",
+   "kind": "date",
+   "label": "window end (data as of)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "2026-07-06T07:00:00Z"
+  },
+  "F47": {
+   "id": "F47",
+   "value": 28,
+   "kind": "count",
+   "label": "window length in days",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "28"
+  },
+  "F48": {
+   "id": "F48",
+   "value": 3595,
+   "kind": "count",
+   "label": "S1 judged jobs, all",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "3,595"
+  },
+  "F49": {
+   "id": "F49",
+   "value": 0.04700973574408901,
+   "kind": "rate",
+   "label": "S1 miss rate, all",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "4.7%"
+  },
+  "F50": {
+   "id": "F50",
+   "value": 382,
+   "kind": "count",
+   "label": "S1 judged jobs, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "382"
+  },
+  "F51": {
+   "id": "F51",
+   "value": 95,
+   "kind": "count",
+   "label": "S1 misses, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [
+    "JOB-006815",
+    "JOB-006846",
+    "JOB-006847",
+    "JOB-007115",
+    "JOB-007117"
+   ],
+   "display": "95"
+  },
+  "F52": {
+   "id": "F52",
+   "value": 0.2486910994764398,
+   "kind": "rate",
+   "label": "S1 miss rate, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [
+    "JOB-006815",
+    "JOB-006846",
+    "JOB-006847",
+    "JOB-007115",
+    "JOB-007117"
+   ],
+   "display": "24.9%"
+  },
+  "F53": {
+   "id": "F53",
+   "value": 0.023031434796140678,
+   "kind": "rate",
+   "label": "S1 miss rate, region!=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "2.3%"
+  },
+  "F54": {
+   "id": "F54",
+   "value": 10.79789868402434,
+   "kind": "ratio",
+   "label": "S1 miss rate ratio region=RGN-04 vs rest",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "10.8\u00d7"
+  },
+  "F55": {
+   "id": "F55",
+   "value": 1.8793781885065304e-67,
+   "kind": "p_value",
+   "label": "one-sided binomial p, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "<0.001"
+  },
+  "F56": {
+   "id": "F56",
+   "value": 526,
+   "kind": "count",
+   "label": "S1 judged jobs, region=RGN-07",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-07"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "526"
+  },
+  "F57": {
+   "id": "F57",
+   "value": 22,
+   "kind": "count",
+   "label": "S1 misses, region=RGN-07",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-07"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [
+    "JOB-006858",
+    "JOB-007141",
+    "JOB-007196",
+    "JOB-007439",
+    "JOB-007444"
+   ],
+   "display": "22"
+  },
+  "F58": {
+   "id": "F58",
+   "value": 0.04182509505703422,
+   "kind": "rate",
+   "label": "S1 miss rate, region=RGN-07",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-07"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [
+    "JOB-006858",
+    "JOB-007141",
+    "JOB-007196",
+    "JOB-007439",
+    "JOB-007444"
+   ],
+   "display": "4.2%"
+  },
+  "F59": {
+   "id": "F59",
+   "value": 0.047898338220918865,
+   "kind": "rate",
+   "label": "S1 miss rate, region!=RGN-07",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-07"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "4.8%"
+  },
+  "F60": {
+   "id": "F60",
+   "value": 0.8732055559866532,
+   "kind": "ratio",
+   "label": "S1 miss rate ratio region=RGN-07 vs rest",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-07"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "0.9\u00d7"
+  },
+  "F61": {
+   "id": "F61",
+   "value": 0.7707079926066664,
+   "kind": "p_value",
+   "label": "one-sided binomial p, region=RGN-07",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-07"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "0.771"
+  },
+  "F62": {
+   "id": "F62",
+   "value": 543,
+   "kind": "count",
+   "label": "S1 judged jobs, region=RGN-05",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-05"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "543"
+  },
+  "F63": {
+   "id": "F63",
+   "value": 16,
+   "kind": "count",
+   "label": "S1 misses, region=RGN-05",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-05"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [
+    "JOB-006995",
+    "JOB-007260",
+    "JOB-007455",
+    "JOB-008523",
+    "JOB-009115"
+   ],
+   "display": "16"
+  },
+  "F64": {
+   "id": "F64",
+   "value": 0.029465930018416207,
+   "kind": "rate",
+   "label": "S1 miss rate, region=RGN-05",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-05"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [
+    "JOB-006995",
+    "JOB-007260",
+    "JOB-007455",
+    "JOB-008523",
+    "JOB-009115"
+   ],
+   "display": "2.9%"
+  },
+  "F65": {
+   "id": "F65",
+   "value": 0.050131061598951504,
+   "kind": "rate",
+   "label": "S1 miss rate, region!=RGN-05",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-05"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "5.0%"
+  },
+  "F66": {
+   "id": "F66",
+   "value": 0.587777898145139,
+   "kind": "ratio",
+   "label": "S1 miss rate ratio region=RGN-05 vs rest",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-05"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "0.6\u00d7"
+  },
+  "F67": {
+   "id": "F67",
+   "value": 0.9931888965272149,
+   "kind": "p_value",
+   "label": "one-sided binomial p, region=RGN-05",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-05"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "0.993"
+  },
+  "F68": {
+   "id": "F68",
+   "value": 361,
+   "kind": "count",
+   "label": "S1 judged jobs, region=RGN-08",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-08"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "361"
+  },
+  "F69": {
+   "id": "F69",
+   "value": 10,
+   "kind": "count",
+   "label": "S1 misses, region=RGN-08",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-08"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [
+    "JOB-007686",
+    "JOB-008219",
+    "JOB-008268",
+    "JOB-008364",
+    "JOB-009486"
+   ],
+   "display": "10"
+  },
+  "F70": {
+   "id": "F70",
+   "value": 0.027700831024930747,
+   "kind": "rate",
+   "label": "S1 miss rate, region=RGN-08",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-08"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [
+    "JOB-007686",
+    "JOB-008219",
+    "JOB-008268",
+    "JOB-008364",
+    "JOB-009486"
+   ],
+   "display": "2.8%"
+  },
+  "F71": {
+   "id": "F71",
+   "value": 0.04916512059369202,
+   "kind": "rate",
+   "label": "S1 miss rate, region!=RGN-08",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-08"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "4.9%"
+  },
+  "F72": {
+   "id": "F72",
+   "value": 0.5634244499033084,
+   "kind": "ratio",
+   "label": "S1 miss rate ratio region=RGN-08 vs rest",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-08"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "0.6\u00d7"
+  },
+  "F73": {
+   "id": "F73",
+   "value": 0.98437876701124,
+   "kind": "p_value",
+   "label": "one-sided binomial p, region=RGN-08",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-08"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "0.984"
+  },
+  "F74": {
+   "id": "F74",
+   "value": 543,
+   "kind": "count",
+   "label": "S1 judged jobs, region=RGN-01",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-01"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "543"
+  },
+  "F75": {
+   "id": "F75",
+   "value": 12,
+   "kind": "count",
+   "label": "S1 misses, region=RGN-01",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-01"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [
+    "JOB-007038",
+    "JOB-007595",
+    "JOB-009135",
+    "JOB-009149",
+    "JOB-009210"
+   ],
+   "display": "12"
+  },
+  "F76": {
+   "id": "F76",
+   "value": 0.022099447513812154,
+   "kind": "rate",
+   "label": "S1 miss rate, region=RGN-01",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-01"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [
+    "JOB-007038",
+    "JOB-007595",
+    "JOB-009135",
+    "JOB-009149",
+    "JOB-009210"
+   ],
+   "display": "2.2%"
+  },
+  "F77": {
+   "id": "F77",
+   "value": 0.05144167758846658,
+   "kind": "rate",
+   "label": "S1 miss rate, region!=RGN-01",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-01"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "5.1%"
+  },
+  "F78": {
+   "id": "F78",
+   "value": 0.42960199880353306,
+   "kind": "ratio",
+   "label": "S1 miss rate ratio region=RGN-01 vs rest",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-01"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "0.4\u00d7"
+  },
+  "F79": {
+   "id": "F79",
+   "value": 0.9998200903977555,
+   "kind": "p_value",
+   "label": "one-sided binomial p, region=RGN-01",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-01"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "1.000"
+  },
+  "F80": {
+   "id": "F80",
+   "value": 369,
+   "kind": "count",
+   "label": "S1 judged jobs, region=RGN-03",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-03"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "369"
+  },
+  "F81": {
+   "id": "F81",
+   "value": 6,
+   "kind": "count",
+   "label": "S1 misses, region=RGN-03",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-03"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [
+    "JOB-006967",
+    "JOB-007033",
+    "JOB-008962",
+    "JOB-009412",
+    "JOB-010048"
+   ],
+   "display": "6"
+  },
+  "F82": {
+   "id": "F82",
+   "value": 0.016260162601626018,
+   "kind": "rate",
+   "label": "S1 miss rate, region=RGN-03",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-03"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [
+    "JOB-006967",
+    "JOB-007033",
+    "JOB-008962",
+    "JOB-009412",
+    "JOB-010048"
+   ],
+   "display": "1.6%"
+  },
+  "F83": {
+   "id": "F83",
+   "value": 0.05052696838189709,
+   "kind": "rate",
+   "label": "S1 miss rate, region!=RGN-03",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-03"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "5.1%"
+  },
+  "F84": {
+   "id": "F84",
+   "value": 0.32181156167389896,
+   "kind": "ratio",
+   "label": "S1 miss rate ratio region=RGN-03 vs rest",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-03"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "0.3\u00d7"
+  },
+  "F85": {
+   "id": "F85",
+   "value": 0.9998466220097995,
+   "kind": "p_value",
+   "label": "one-sided binomial p, region=RGN-03",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-03"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "1.000"
+  },
+  "F86": {
+   "id": "F86",
+   "value": 388,
+   "kind": "count",
+   "label": "S1 judged jobs, region=RGN-06",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "388"
+  },
+  "F87": {
+   "id": "F87",
+   "value": 4,
+   "kind": "count",
+   "label": "S1 misses, region=RGN-06",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [
+    "JOB-007027",
+    "JOB-009544",
+    "JOB-009910",
+    "JOB-010523"
+   ],
+   "display": "4"
+  },
+  "F88": {
+   "id": "F88",
+   "value": 0.010309278350515464,
+   "kind": "rate",
+   "label": "S1 miss rate, region=RGN-06",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [
+    "JOB-007027",
+    "JOB-009544",
+    "JOB-009910",
+    "JOB-010523"
+   ],
+   "display": "1.0%"
+  },
+  "F89": {
+   "id": "F89",
+   "value": 0.05144995322731525,
+   "kind": "rate",
+   "label": "S1 miss rate, region!=RGN-06",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "5.1%"
+  },
+  "F90": {
+   "id": "F90",
+   "value": 0.20037488284910965,
+   "kind": "ratio",
+   "label": "S1 miss rate ratio region=RGN-06 vs rest",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "0.2\u00d7"
+  },
+  "F91": {
+   "id": "F91",
+   "value": 0.9999977567163547,
+   "kind": "p_value",
+   "label": "one-sided binomial p, region=RGN-06",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "1.000"
+  },
+  "F92": {
+   "id": "F92",
+   "value": 483,
+   "kind": "count",
+   "label": "S1 judged jobs, region=RGN-02",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-02"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "483"
+  },
+  "F93": {
+   "id": "F93",
+   "value": 4,
+   "kind": "count",
+   "label": "S1 misses, region=RGN-02",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-02"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [
+    "JOB-008370",
+    "JOB-008988",
+    "JOB-009112",
+    "JOB-009930"
+   ],
+   "display": "4"
+  },
+  "F94": {
+   "id": "F94",
+   "value": 0.008281573498964804,
+   "kind": "rate",
+   "label": "S1 miss rate, region=RGN-02",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-02"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [
+    "JOB-008370",
+    "JOB-008988",
+    "JOB-009112",
+    "JOB-009930"
+   ],
+   "display": "0.8%"
+  },
+  "F95": {
+   "id": "F95",
+   "value": 0.053020565552699225,
+   "kind": "rate",
+   "label": "S1 miss rate, region!=RGN-02",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-02"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "5.3%"
+  },
+  "F96": {
+   "id": "F96",
+   "value": 0.15619549532593013,
+   "kind": "ratio",
+   "label": "S1 miss rate ratio region=RGN-02 vs rest",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-02"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "0.2\u00d7"
+  },
+  "F97": {
+   "id": "F97",
+   "value": 0.9999999862913519,
+   "kind": "p_value",
+   "label": "one-sided binomial p, region=RGN-02",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06",
+     "region_id": "RGN-02"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "1.000"
+  },
+  "F98": {
+   "id": "F98",
+   "value": 8,
+   "kind": "count",
+   "label": "slices shown, region",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "8"
+  },
+  "F99": {
+   "id": "F99",
+   "value": 8,
+   "kind": "count",
+   "label": "slices with judged jobs, region",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "compare_slices(S1, region, 28d)"
+   },
+   "sample_ids": [],
+   "display": "8"
+  },
+  "F100": {
+   "id": "F100",
+   "value": "2026-04-06",
+   "kind": "date",
+   "label": "week start (S1, region=RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "2026-04-06"
+  },
+  "F101": {
+   "id": "F101",
+   "value": 62,
+   "kind": "count",
+   "label": "S1 judged jobs, week of 2026-04-06, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "62"
+  },
+  "F102": {
+   "id": "F102",
+   "value": 0.016129032258064516,
+   "kind": "rate",
+   "label": "S1 miss rate, week of 2026-04-06, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "1.6%"
+  },
+  "F103": {
+   "id": "F103",
+   "value": "2026-04-13",
+   "kind": "date",
+   "label": "week start (S1, region=RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "2026-04-13"
+  },
+  "F104": {
+   "id": "F104",
+   "value": 42,
+   "kind": "count",
+   "label": "S1 judged jobs, week of 2026-04-13, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "42"
+  },
+  "F105": {
+   "id": "F105",
+   "value": 0.0,
+   "kind": "rate",
+   "label": "S1 miss rate, week of 2026-04-13, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "0.0%"
+  },
+  "F106": {
+   "id": "F106",
+   "value": "2026-04-20",
+   "kind": "date",
+   "label": "week start (S1, region=RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "2026-04-20"
+  },
+  "F107": {
+   "id": "F107",
+   "value": 78,
+   "kind": "count",
+   "label": "S1 judged jobs, week of 2026-04-20, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "78"
+  },
+  "F108": {
+   "id": "F108",
+   "value": 0.0,
+   "kind": "rate",
+   "label": "S1 miss rate, week of 2026-04-20, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "0.0%"
+  },
+  "F109": {
+   "id": "F109",
+   "value": "2026-04-27",
+   "kind": "date",
+   "label": "week start (S1, region=RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "2026-04-27"
+  },
+  "F110": {
+   "id": "F110",
+   "value": 56,
+   "kind": "count",
+   "label": "S1 judged jobs, week of 2026-04-27, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "56"
+  },
+  "F111": {
+   "id": "F111",
+   "value": 0.0,
+   "kind": "rate",
+   "label": "S1 miss rate, week of 2026-04-27, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "0.0%"
+  },
+  "F112": {
+   "id": "F112",
+   "value": "2026-05-04",
+   "kind": "date",
+   "label": "week start (S1, region=RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "2026-05-04"
+  },
+  "F113": {
+   "id": "F113",
+   "value": 84,
+   "kind": "count",
+   "label": "S1 judged jobs, week of 2026-05-04, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "84"
+  },
+  "F114": {
+   "id": "F114",
+   "value": 0.0,
+   "kind": "rate",
+   "label": "S1 miss rate, week of 2026-05-04, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "0.0%"
+  },
+  "F115": {
+   "id": "F115",
+   "value": "2026-05-11",
+   "kind": "date",
+   "label": "week start (S1, region=RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "2026-05-11"
+  },
+  "F116": {
+   "id": "F116",
+   "value": 66,
+   "kind": "count",
+   "label": "S1 judged jobs, week of 2026-05-11, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "66"
+  },
+  "F117": {
+   "id": "F117",
+   "value": 0.0,
+   "kind": "rate",
+   "label": "S1 miss rate, week of 2026-05-11, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "0.0%"
+  },
+  "F118": {
+   "id": "F118",
+   "value": "2026-05-18",
+   "kind": "date",
+   "label": "week start (S1, region=RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "2026-05-18"
+  },
+  "F119": {
+   "id": "F119",
+   "value": 93,
+   "kind": "count",
+   "label": "S1 judged jobs, week of 2026-05-18, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "93"
+  },
+  "F120": {
+   "id": "F120",
+   "value": 0.010752688172043012,
+   "kind": "rate",
+   "label": "S1 miss rate, week of 2026-05-18, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "1.1%"
+  },
+  "F121": {
+   "id": "F121",
+   "value": "2026-05-25",
+   "kind": "date",
+   "label": "week start (S1, region=RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "2026-05-25"
+  },
+  "F122": {
+   "id": "F122",
+   "value": 81,
+   "kind": "count",
+   "label": "S1 judged jobs, week of 2026-05-25, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "81"
+  },
+  "F123": {
+   "id": "F123",
+   "value": 0.012345679012345678,
+   "kind": "rate",
+   "label": "S1 miss rate, week of 2026-05-25, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "1.2%"
+  },
+  "F124": {
+   "id": "F124",
+   "value": "2026-06-01",
+   "kind": "date",
+   "label": "week start (S1, region=RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "2026-06-01"
+  },
+  "F125": {
+   "id": "F125",
+   "value": 94,
+   "kind": "count",
+   "label": "S1 judged jobs, week of 2026-06-01, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "94"
+  },
+  "F126": {
+   "id": "F126",
+   "value": 0.02127659574468085,
+   "kind": "rate",
+   "label": "S1 miss rate, week of 2026-06-01, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "2.1%"
+  },
+  "F127": {
+   "id": "F127",
+   "value": "2026-06-08",
+   "kind": "date",
+   "label": "week start (S1, region=RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "2026-06-08"
+  },
+  "F128": {
+   "id": "F128",
+   "value": 79,
+   "kind": "count",
+   "label": "S1 judged jobs, week of 2026-06-08, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "79"
+  },
+  "F129": {
+   "id": "F129",
+   "value": 0.189873417721519,
+   "kind": "rate",
+   "label": "S1 miss rate, week of 2026-06-08, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "19.0%"
+  },
+  "F130": {
+   "id": "F130",
+   "value": "2026-06-15",
+   "kind": "date",
+   "label": "week start (S1, region=RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "2026-06-15"
+  },
+  "F131": {
+   "id": "F131",
+   "value": 107,
+   "kind": "count",
+   "label": "S1 judged jobs, week of 2026-06-15, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "107"
+  },
+  "F132": {
+   "id": "F132",
+   "value": 0.21495327102803738,
+   "kind": "rate",
+   "label": "S1 miss rate, week of 2026-06-15, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "21.5%"
+  },
+  "F133": {
+   "id": "F133",
+   "value": "2026-06-22",
+   "kind": "date",
+   "label": "week start (S1, region=RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "2026-06-22"
+  },
+  "F134": {
+   "id": "F134",
+   "value": 94,
+   "kind": "count",
+   "label": "S1 judged jobs, week of 2026-06-22, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "94"
+  },
+  "F135": {
+   "id": "F135",
+   "value": 0.26595744680851063,
+   "kind": "rate",
+   "label": "S1 miss rate, week of 2026-06-22, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "26.6%"
+  },
+  "F136": {
+   "id": "F136",
+   "value": "2026-06-29",
+   "kind": "date",
+   "label": "week start (S1, region=RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "2026-06-29"
+  },
+  "F137": {
+   "id": "F137",
+   "value": 102,
+   "kind": "count",
+   "label": "S1 judged jobs, week of 2026-06-29, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "102"
+  },
+  "F138": {
+   "id": "F138",
+   "value": 0.3137254901960784,
+   "kind": "rate",
+   "label": "S1 miss rate, week of 2026-06-29, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "31.4%"
+  },
+  "F139": {
+   "id": "F139",
+   "value": "2026-06-08",
+   "kind": "date",
+   "label": "change-point onset week, S1, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "2026-06-08"
+  },
+  "F140": {
+   "id": "F140",
+   "value": 0.007621951219512195,
+   "kind": "rate",
+   "label": "S1 miss rate before onset, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "0.8%"
+  },
+  "F141": {
+   "id": "F141",
+   "value": 0.2486910994764398,
+   "kind": "rate",
+   "label": "S1 miss rate from onset, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "24.9%"
+  },
+  "F142": {
+   "id": "F142",
+   "value": 32.6282722513089,
+   "kind": "ratio",
+   "label": "S1 after/before ratio, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "32.6\u00d7"
+  },
+  "F143": {
+   "id": "F143",
+   "value": 3.791376787768769e-111,
+   "kind": "p_value",
+   "label": "one-sided binomial p, after vs before, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "weeks": 13,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly S1 miss rate, region=RGN-04, weeks ending at as_of"
+   },
+   "sample_ids": [],
+   "display": "<0.001"
+  },
+  "F144": {
+   "id": "F144",
+   "value": "2026-05-11",
+   "kind": "date",
+   "label": "week start (region RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "2026-05-11"
+  },
+  "F145": {
+   "id": "F145",
+   "value": 10,
+   "kind": "count",
+   "label": "RGN-04 active Pros, week of 2026-05-11",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "10"
+  },
+  "F146": {
+   "id": "F146",
+   "value": 39,
+   "kind": "count",
+   "label": "RGN-04 total stated daily capacity of active Pros, week of 2026-05-11",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "39"
+  },
+  "F147": {
+   "id": "F147",
+   "value": 68,
+   "kind": "count",
+   "label": "RGN-04 jobs scheduled, week of 2026-05-11",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "68"
+  },
+  "F148": {
+   "id": "F148",
+   "value": 6.8,
+   "kind": "number",
+   "label": "RGN-04 jobs per active Pro, week of 2026-05-11",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "6.80"
+  },
+  "F149": {
+   "id": "F149",
+   "value": 0.0,
+   "kind": "rate",
+   "label": "RGN-04 S1 miss rate (unclaimed at cutoff), week of 2026-05-11",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "0.0%"
+  },
+  "F150": {
+   "id": "F150",
+   "value": "2026-05-18",
+   "kind": "date",
+   "label": "week start (region RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "2026-05-18"
+  },
+  "F151": {
+   "id": "F151",
+   "value": 10,
+   "kind": "count",
+   "label": "RGN-04 active Pros, week of 2026-05-18",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "10"
+  },
+  "F152": {
+   "id": "F152",
+   "value": 39,
+   "kind": "count",
+   "label": "RGN-04 total stated daily capacity of active Pros, week of 2026-05-18",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "39"
+  },
+  "F153": {
+   "id": "F153",
+   "value": 94,
+   "kind": "count",
+   "label": "RGN-04 jobs scheduled, week of 2026-05-18",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "94"
+  },
+  "F154": {
+   "id": "F154",
+   "value": 9.4,
+   "kind": "number",
+   "label": "RGN-04 jobs per active Pro, week of 2026-05-18",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "9.40"
+  },
+  "F155": {
+   "id": "F155",
+   "value": 0.010752688172043012,
+   "kind": "rate",
+   "label": "RGN-04 S1 miss rate (unclaimed at cutoff), week of 2026-05-18",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "1.1%"
+  },
+  "F156": {
+   "id": "F156",
+   "value": "2026-05-25",
+   "kind": "date",
+   "label": "week start (region RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "2026-05-25"
+  },
+  "F157": {
+   "id": "F157",
+   "value": 9,
+   "kind": "count",
+   "label": "RGN-04 active Pros, week of 2026-05-25",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "9"
+  },
+  "F158": {
+   "id": "F158",
+   "value": 35,
+   "kind": "count",
+   "label": "RGN-04 total stated daily capacity of active Pros, week of 2026-05-25",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "35"
+  },
+  "F159": {
+   "id": "F159",
+   "value": 85,
+   "kind": "count",
+   "label": "RGN-04 jobs scheduled, week of 2026-05-25",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "85"
+  },
+  "F160": {
+   "id": "F160",
+   "value": 9.444444444444445,
+   "kind": "number",
+   "label": "RGN-04 jobs per active Pro, week of 2026-05-25",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "9.44"
+  },
+  "F161": {
+   "id": "F161",
+   "value": 0.012345679012345678,
+   "kind": "rate",
+   "label": "RGN-04 S1 miss rate (unclaimed at cutoff), week of 2026-05-25",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "1.2%"
+  },
+  "F162": {
+   "id": "F162",
+   "value": "2026-06-01",
+   "kind": "date",
+   "label": "week start (region RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "2026-06-01"
+  },
+  "F163": {
+   "id": "F163",
+   "value": 8,
+   "kind": "count",
+   "label": "RGN-04 active Pros, week of 2026-06-01",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "8"
+  },
+  "F164": {
+   "id": "F164",
+   "value": 27,
+   "kind": "count",
+   "label": "RGN-04 total stated daily capacity of active Pros, week of 2026-06-01",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "27"
+  },
+  "F165": {
+   "id": "F165",
+   "value": 97,
+   "kind": "count",
+   "label": "RGN-04 jobs scheduled, week of 2026-06-01",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "97"
+  },
+  "F166": {
+   "id": "F166",
+   "value": 12.125,
+   "kind": "number",
+   "label": "RGN-04 jobs per active Pro, week of 2026-06-01",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "12.12"
+  },
+  "F167": {
+   "id": "F167",
+   "value": 0.02127659574468085,
+   "kind": "rate",
+   "label": "RGN-04 S1 miss rate (unclaimed at cutoff), week of 2026-06-01",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "2.1%"
+  },
+  "F168": {
+   "id": "F168",
+   "value": "2026-06-08",
+   "kind": "date",
+   "label": "week start (region RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "2026-06-08"
+  },
+  "F169": {
+   "id": "F169",
+   "value": 7,
+   "kind": "count",
+   "label": "RGN-04 active Pros, week of 2026-06-08",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "7"
+  },
+  "F170": {
+   "id": "F170",
+   "value": 19,
+   "kind": "count",
+   "label": "RGN-04 total stated daily capacity of active Pros, week of 2026-06-08",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "19"
+  },
+  "F171": {
+   "id": "F171",
+   "value": 84,
+   "kind": "count",
+   "label": "RGN-04 jobs scheduled, week of 2026-06-08",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "84"
+  },
+  "F172": {
+   "id": "F172",
+   "value": 12.0,
+   "kind": "number",
+   "label": "RGN-04 jobs per active Pro, week of 2026-06-08",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "12.00"
+  },
+  "F173": {
+   "id": "F173",
+   "value": 0.189873417721519,
+   "kind": "rate",
+   "label": "RGN-04 S1 miss rate (unclaimed at cutoff), week of 2026-06-08",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "19.0%"
+  },
+  "F174": {
+   "id": "F174",
+   "value": "2026-06-15",
+   "kind": "date",
+   "label": "week start (region RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "2026-06-15"
+  },
+  "F175": {
+   "id": "F175",
+   "value": 7,
+   "kind": "count",
+   "label": "RGN-04 active Pros, week of 2026-06-15",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "7"
+  },
+  "F176": {
+   "id": "F176",
+   "value": 19,
+   "kind": "count",
+   "label": "RGN-04 total stated daily capacity of active Pros, week of 2026-06-15",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "19"
+  },
+  "F177": {
+   "id": "F177",
+   "value": 109,
+   "kind": "count",
+   "label": "RGN-04 jobs scheduled, week of 2026-06-15",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "109"
+  },
+  "F178": {
+   "id": "F178",
+   "value": 15.571428571428571,
+   "kind": "number",
+   "label": "RGN-04 jobs per active Pro, week of 2026-06-15",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "15.57"
+  },
+  "F179": {
+   "id": "F179",
+   "value": 0.21495327102803738,
+   "kind": "rate",
+   "label": "RGN-04 S1 miss rate (unclaimed at cutoff), week of 2026-06-15",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "21.5%"
+  },
+  "F180": {
+   "id": "F180",
+   "value": "2026-06-22",
+   "kind": "date",
+   "label": "week start (region RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "2026-06-22"
+  },
+  "F181": {
+   "id": "F181",
+   "value": 7,
+   "kind": "count",
+   "label": "RGN-04 active Pros, week of 2026-06-22",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "7"
+  },
+  "F182": {
+   "id": "F182",
+   "value": 19,
+   "kind": "count",
+   "label": "RGN-04 total stated daily capacity of active Pros, week of 2026-06-22",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "19"
+  },
+  "F183": {
+   "id": "F183",
+   "value": 99,
+   "kind": "count",
+   "label": "RGN-04 jobs scheduled, week of 2026-06-22",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "99"
+  },
+  "F184": {
+   "id": "F184",
+   "value": 14.142857142857142,
+   "kind": "number",
+   "label": "RGN-04 jobs per active Pro, week of 2026-06-22",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "14.14"
+  },
+  "F185": {
+   "id": "F185",
+   "value": 0.26595744680851063,
+   "kind": "rate",
+   "label": "RGN-04 S1 miss rate (unclaimed at cutoff), week of 2026-06-22",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "26.6%"
+  },
+  "F186": {
+   "id": "F186",
+   "value": "2026-06-29",
+   "kind": "date",
+   "label": "week start (region RGN-04)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "2026-06-29"
+  },
+  "F187": {
+   "id": "F187",
+   "value": 6,
+   "kind": "count",
+   "label": "RGN-04 active Pros, week of 2026-06-29",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "6"
+  },
+  "F188": {
+   "id": "F188",
+   "value": 16,
+   "kind": "count",
+   "label": "RGN-04 total stated daily capacity of active Pros, week of 2026-06-29",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "16"
+  },
+  "F189": {
+   "id": "F189",
+   "value": 108,
+   "kind": "count",
+   "label": "RGN-04 jobs scheduled, week of 2026-06-29",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "108"
+  },
+  "F190": {
+   "id": "F190",
+   "value": 18.0,
+   "kind": "number",
+   "label": "RGN-04 jobs per active Pro, week of 2026-06-29",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "18.00"
+  },
+  "F191": {
+   "id": "F191",
+   "value": 0.3137254901960784,
+   "kind": "rate",
+   "label": "RGN-04 S1 miss rate (unclaimed at cutoff), week of 2026-06-29",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "31.4%"
+  },
+  "F192": {
+   "id": "F192",
+   "value": 4,
+   "kind": "count",
+   "label": "RGN-04 Pros churned in last 8 weeks",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "4"
+  },
+  "F193": {
+   "id": "F193",
+   "value": "2026-05-22T08:07:46Z",
+   "kind": "date",
+   "label": "PRO-0047 churned",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "2026-05-22T08:07:46Z"
+  },
+  "F194": {
+   "id": "F194",
+   "value": 4,
+   "kind": "count",
+   "label": "PRO-0047 stated capacity",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "4"
+  },
+  "F195": {
+   "id": "F195",
+   "value": "2026-06-01T21:58:56Z",
+   "kind": "date",
+   "label": "PRO-0041 churned",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "2026-06-01T21:58:56Z"
+  },
+  "F196": {
+   "id": "F196",
+   "value": 8,
+   "kind": "count",
+   "label": "PRO-0041 stated capacity",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "8"
+  },
+  "F197": {
+   "id": "F197",
+   "value": "2026-06-02T02:50:43Z",
+   "kind": "date",
+   "label": "PRO-0040 churned",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "2026-06-02T02:50:43Z"
+  },
+  "F198": {
+   "id": "F198",
+   "value": 8,
+   "kind": "count",
+   "label": "PRO-0040 stated capacity",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "8"
+  },
+  "F199": {
+   "id": "F199",
+   "value": "2026-06-23T12:51:58Z",
+   "kind": "date",
+   "label": "PRO-0050 churned",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "2026-06-23T12:51:58Z"
+  },
+  "F200": {
+   "id": "F200",
+   "value": 3,
+   "kind": "count",
+   "label": "PRO-0050 stated capacity",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/pros + GET /v1/jobs?region_id=RGN-04",
+    "query": {
+     "region_id": "RGN-04",
+     "weeks": 8
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "weekly supply/demand, region RGN-04"
+   },
+   "sample_ids": [],
+   "display": "3"
+  },
+  "F201": {
+   "id": "F201",
+   "value": "2026-07-07",
+   "kind": "date",
+   "label": "date",
+   "source": {
+    "service": "dispatch",
+    "endpoint": "GET /v1/availability?date&region_id",
+    "query": {
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "open slots of Pros serving region, next days"
+   },
+   "sample_ids": [],
+   "display": "2026-07-07"
+  },
+  "F202": {
+   "id": "F202",
+   "value": 2,
+   "kind": "count",
+   "label": "RGN-04 open slots on 2026-07-07",
+   "source": {
+    "service": "dispatch",
+    "endpoint": "GET /v1/availability?date&region_id",
+    "query": {
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "open slots of Pros serving region, next days"
+   },
+   "sample_ids": [],
+   "display": "2"
+  },
+  "F203": {
+   "id": "F203",
+   "value": 0,
+   "kind": "count",
+   "label": "RGN-04 unclaimed jobs on 2026-07-07",
+   "source": {
+    "service": "dispatch",
+    "endpoint": "GET /v1/availability?date&region_id",
+    "query": {
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "open slots of Pros serving region, next days"
+   },
+   "sample_ids": [],
+   "display": "0"
+  },
+  "F204": {
+   "id": "F204",
+   "value": "2026-07-08",
+   "kind": "date",
+   "label": "date",
+   "source": {
+    "service": "dispatch",
+    "endpoint": "GET /v1/availability?date&region_id",
+    "query": {
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "open slots of Pros serving region, next days"
+   },
+   "sample_ids": [],
+   "display": "2026-07-08"
+  },
+  "F205": {
+   "id": "F205",
+   "value": 0,
+   "kind": "count",
+   "label": "RGN-04 open slots on 2026-07-08",
+   "source": {
+    "service": "dispatch",
+    "endpoint": "GET /v1/availability?date&region_id",
+    "query": {
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "open slots of Pros serving region, next days"
+   },
+   "sample_ids": [],
+   "display": "0"
+  },
+  "F206": {
+   "id": "F206",
+   "value": 0,
+   "kind": "count",
+   "label": "RGN-04 unclaimed jobs on 2026-07-08",
+   "source": {
+    "service": "dispatch",
+    "endpoint": "GET /v1/availability?date&region_id",
+    "query": {
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "open slots of Pros serving region, next days"
+   },
+   "sample_ids": [],
+   "display": "0"
+  },
+  "F207": {
+   "id": "F207",
+   "value": "2026-07-09",
+   "kind": "date",
+   "label": "date",
+   "source": {
+    "service": "dispatch",
+    "endpoint": "GET /v1/availability?date&region_id",
+    "query": {
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "open slots of Pros serving region, next days"
+   },
+   "sample_ids": [],
+   "display": "2026-07-09"
+  },
+  "F208": {
+   "id": "F208",
+   "value": 4,
+   "kind": "count",
+   "label": "RGN-04 open slots on 2026-07-09",
+   "source": {
+    "service": "dispatch",
+    "endpoint": "GET /v1/availability?date&region_id",
+    "query": {
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "open slots of Pros serving region, next days"
+   },
+   "sample_ids": [],
+   "display": "4"
+  },
+  "F209": {
+   "id": "F209",
+   "value": 0,
+   "kind": "count",
+   "label": "RGN-04 unclaimed jobs on 2026-07-09",
+   "source": {
+    "service": "dispatch",
+    "endpoint": "GET /v1/availability?date&region_id",
+    "query": {
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "open slots of Pros serving region, next days"
+   },
+   "sample_ids": [],
+   "display": "0"
+  },
+  "F210": {
+   "id": "F210",
+   "value": 0.2486910994764398,
+   "kind": "rate",
+   "label": "S1, region=RGN-04, observed miss rate",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "24.9%"
+  },
+  "F211": {
+   "id": "F211",
+   "value": 0.022371246952960493,
+   "kind": "rate",
+   "label": "S1, region=RGN-04, expected miss rate given its service_type mix at the rest's rates",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "2.2%"
+  },
+  "F212": {
+   "id": "F212",
+   "value": 0.023031434796140678,
+   "kind": "rate",
+   "label": "S1, region!=RGN-04, miss rate",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "2.3%"
+  },
+  "F213": {
+   "id": "F213",
+   "value": 11.116550633022687,
+   "kind": "ratio",
+   "label": "S1, region=RGN-04, observed / mix-expected",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "11.1\u00d7"
+  },
+  "F214": {
+   "id": "F214",
+   "value": 10.79789868402434,
+   "kind": "ratio",
+   "label": "S1, region=RGN-04, observed / rest",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "10.8\u00d7"
+  },
+  "F215": {
+   "id": "F215",
+   "value": 1.436562656559727e-68,
+   "kind": "p_value",
+   "label": "S1, region=RGN-04, one-sided binomial p vs mix-expected rate",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "<0.001"
+  },
+  "F216": {
+   "id": "F216",
+   "value": 0.7041884816753927,
+   "kind": "rate",
+   "label": "S1, region=RGN-04, share of jobs with service_type=mow",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "70.4%"
+  },
+  "F217": {
+   "id": "F217",
+   "value": 0.7591036414565826,
+   "kind": "rate",
+   "label": "S1, rest, share of jobs with service_type=mow",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "75.9%"
+  },
+  "F218": {
+   "id": "F218",
+   "value": 0.25650557620817843,
+   "kind": "rate",
+   "label": "S1, region=RGN-04, miss rate for service_type=mow",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "25.7%"
+  },
+  "F219": {
+   "id": "F219",
+   "value": 0.006560065600656006,
+   "kind": "rate",
+   "label": "S1, rest, miss rate for service_type=mow",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "0.7%"
+  },
+  "F220": {
+   "id": "F220",
+   "value": 0.16230366492146597,
+   "kind": "rate",
+   "label": "S1, region=RGN-04, share of jobs with service_type=edge_trim",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "16.2%"
+  },
+  "F221": {
+   "id": "F221",
+   "value": 0.10768751945222534,
+   "kind": "rate",
+   "label": "S1, rest, share of jobs with service_type=edge_trim",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "10.8%"
+  },
+  "F222": {
+   "id": "F222",
+   "value": 0.20967741935483872,
+   "kind": "rate",
+   "label": "S1, region=RGN-04, miss rate for service_type=edge_trim",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "21.0%"
+  },
+  "F223": {
+   "id": "F223",
+   "value": 0.011560693641618497,
+   "kind": "rate",
+   "label": "S1, rest, miss rate for service_type=edge_trim",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "1.2%"
+  },
+  "F224": {
+   "id": "F224",
+   "value": 0.05235602094240838,
+   "kind": "rate",
+   "label": "S1, region=RGN-04, share of jobs with service_type=hedge_trim",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "5.2%"
+  },
+  "F225": {
+   "id": "F225",
+   "value": 0.05913476501711796,
+   "kind": "rate",
+   "label": "S1, rest, share of jobs with service_type=hedge_trim",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "5.9%"
+  },
+  "F226": {
+   "id": "F226",
+   "value": 0.3,
+   "kind": "rate",
+   "label": "S1, region=RGN-04, miss rate for service_type=hedge_trim",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "30.0%"
+  },
+  "F227": {
+   "id": "F227",
+   "value": 0.2,
+   "kind": "rate",
+   "label": "S1, rest, miss rate for service_type=hedge_trim",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "20.0%"
+  },
+  "F228": {
+   "id": "F228",
+   "value": 0.028795811518324606,
+   "kind": "rate",
+   "label": "S1, region=RGN-04, share of jobs with service_type=aerate",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "2.9%"
+  },
+  "F229": {
+   "id": "F229",
+   "value": 0.027699968876439465,
+   "kind": "rate",
+   "label": "S1, rest, share of jobs with service_type=aerate",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "2.8%"
+  },
+  "F230": {
+   "id": "F230",
+   "value": 0.2727272727272727,
+   "kind": "rate",
+   "label": "S1, region=RGN-04, miss rate for service_type=aerate",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "27.3%"
+  },
+  "F231": {
+   "id": "F231",
+   "value": 0.0449438202247191,
+   "kind": "rate",
+   "label": "S1, rest, miss rate for service_type=aerate",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "4.5%"
+  },
+  "F232": {
+   "id": "F232",
+   "value": 0.020942408376963352,
+   "kind": "rate",
+   "label": "S1, region=RGN-04, share of jobs with service_type=mulch",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "2.1%"
+  },
+  "F233": {
+   "id": "F233",
+   "value": 0.018985371926548398,
+   "kind": "rate",
+   "label": "S1, rest, share of jobs with service_type=mulch",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "1.9%"
+  },
+  "F234": {
+   "id": "F234",
+   "value": 0.25,
+   "kind": "rate",
+   "label": "S1, region=RGN-04, miss rate for service_type=mulch",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "25.0%"
+  },
+  "F235": {
+   "id": "F235",
+   "value": 0.13114754098360656,
+   "kind": "rate",
+   "label": "S1, rest, miss rate for service_type=mulch",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "13.1%"
+  },
+  "F236": {
+   "id": "F236",
+   "value": 0.01832460732984293,
+   "kind": "rate",
+   "label": "S1, region=RGN-04, share of jobs with service_type=fertilize",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "1.8%"
+  },
+  "F237": {
+   "id": "F237",
+   "value": 0.014939309056956116,
+   "kind": "rate",
+   "label": "S1, rest, share of jobs with service_type=fertilize",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "1.5%"
+  },
+  "F238": {
+   "id": "F238",
+   "value": 0.14285714285714285,
+   "kind": "rate",
+   "label": "S1, region=RGN-04, miss rate for service_type=fertilize",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "14.3%"
+  },
+  "F239": {
+   "id": "F239",
+   "value": 0.020833333333333332,
+   "kind": "rate",
+   "label": "S1, rest, miss rate for service_type=fertilize",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "2.1%"
+  },
+  "F240": {
+   "id": "F240",
+   "value": 0.013089005235602094,
+   "kind": "rate",
+   "label": "S1, region=RGN-04, share of jobs with service_type=yard_cleanup",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "1.3%"
+  },
+  "F241": {
+   "id": "F241",
+   "value": 0.012449424214130096,
+   "kind": "rate",
+   "label": "S1, rest, share of jobs with service_type=yard_cleanup",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "1.2%"
+  },
+  "F242": {
+   "id": "F242",
+   "value": 0.2,
+   "kind": "rate",
+   "label": "S1, region=RGN-04, miss rate for service_type=yard_cleanup",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "20.0%"
+  },
+  "F243": {
+   "id": "F243",
+   "value": 0.075,
+   "kind": "rate",
+   "label": "S1, rest, miss rate for service_type=yard_cleanup",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 28,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "direct standardisation of S1 by service_type, region=RGN-04 vs rest"
+   },
+   "sample_ids": [],
+   "display": "7.5%"
+  },
+  "F244": {
+   "id": "F244",
+   "value": 0,
+   "kind": "count",
+   "label": "RGN-04 severe-alert days, 28d",
+   "source": {
+    "service": "weather",
+    "endpoint": "GET /v1/history + GET /v1/alerts",
+    "query": {
+     "region_id": "RGN-04",
+     "from": "2026-06-08",
+     "to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "severe-alert days, 28d"
+   },
+   "sample_ids": [],
+   "display": "0"
+  },
+  "F245": {
+   "id": "F245",
+   "value": 0.5,
+   "kind": "number",
+   "label": "mean severe-alert days per region, 28d",
+   "source": {
+    "service": "weather",
+    "endpoint": "GET /v1/history + GET /v1/alerts",
+    "query": {
+     "region_id": "RGN-04",
+     "from": "2026-06-08",
+     "to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "severe-alert days, 28d"
+   },
+   "sample_ids": [],
+   "display": "0.50"
+  },
+  "F246": {
+   "id": "F246",
+   "value": 0,
+   "kind": "count",
+   "label": "RGN-04 S2 jobs excused by weather, 28d",
+   "source": {
+    "service": "weather",
+    "endpoint": "GET /v1/history + GET /v1/alerts",
+    "query": {
+     "region_id": "RGN-04",
+     "from": "2026-06-08",
+     "to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "severe-alert days, 28d"
+   },
+   "sample_ids": [],
+   "display": "0"
+  },
+  "F247": {
+   "id": "F247",
+   "value": 285,
+   "kind": "count",
+   "label": "RGN-04 S2 judged jobs, 28d",
+   "source": {
+    "service": "weather",
+    "endpoint": "GET /v1/history + GET /v1/alerts",
+    "query": {
+     "region_id": "RGN-04",
+     "from": "2026-06-08",
+     "to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "severe-alert days, 28d"
+   },
+   "sample_ids": [],
+   "display": "285"
+  },
+  "F248": {
+   "id": "F248",
+   "value": 0,
+   "kind": "count",
+   "label": "RGN-04 S4 jobs excused by weather, 28d",
+   "source": {
+    "service": "weather",
+    "endpoint": "GET /v1/history + GET /v1/alerts",
+    "query": {
+     "region_id": "RGN-04",
+     "from": "2026-06-08",
+     "to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "severe-alert days, 28d"
+   },
+   "sample_ids": [],
+   "display": "0"
+  },
+  "F249": {
+   "id": "F249",
+   "value": 285,
+   "kind": "count",
+   "label": "RGN-04 S4 judged jobs, 28d",
+   "source": {
+    "service": "weather",
+    "endpoint": "GET /v1/history + GET /v1/alerts",
+    "query": {
+     "region_id": "RGN-04",
+     "from": "2026-06-08",
+     "to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "severe-alert days, 28d"
+   },
+   "sample_ids": [],
+   "display": "285"
+  },
+  "F250": {
+   "id": "F250",
+   "value": "2026-06-08T07:00:00Z",
+   "kind": "date",
+   "label": "window start",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "2026-06-08T07:00:00Z"
+  },
+  "F251": {
+   "id": "F251",
+   "value": "2026-07-06T07:00:00Z",
+   "kind": "date",
+   "label": "window end (data as of)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "2026-07-06T07:00:00Z"
+  },
+  "F252": {
+   "id": "F252",
+   "value": 28,
+   "kind": "count",
+   "label": "window length in days",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "28"
+  },
+  "F253": {
+   "id": "F253",
+   "value": 42.72,
+   "kind": "usd",
+   "label": "median Pro payout per standard hour, all services",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "$42.72"
+  },
+  "F254": {
+   "id": "F254",
+   "value": 102,
+   "kind": "count",
+   "label": "aerate jobs requested, 28d",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "aerate"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "102"
+  },
+  "F255": {
+   "id": "F255",
+   "value": 50.2525,
+   "kind": "usd",
+   "label": "aerate median Pro payout per standard hour",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "aerate"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "$50.25"
+  },
+  "F256": {
+   "id": "F256",
+   "value": 1.1763225655430711,
+   "kind": "multiple",
+   "label": "aerate payout per hour / fleet median",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "aerate"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "1.18\u00d7"
+  },
+  "F257": {
+   "id": "F257",
+   "value": 0.75,
+   "kind": "rate",
+   "label": "aerate median Pro payout share of quoted price",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "aerate"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "75.0%"
+  },
+  "F258": {
+   "id": "F258",
+   "value": 6.0649999999999995,
+   "kind": "hours",
+   "label": "aerate median hours from offer to claim",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "aerate"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "6 h"
+  },
+  "F259": {
+   "id": "F259",
+   "value": 0.07,
+   "kind": "rate",
+   "label": "aerate S1 miss rate (unclaimed at cutoff), 28d",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "aerate"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "7.0%"
+  },
+  "F260": {
+   "id": "F260",
+   "value": 427,
+   "kind": "count",
+   "label": "edge_trim jobs requested, 28d",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "edge_trim"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "427"
+  },
+  "F261": {
+   "id": "F261",
+   "value": 46.10666666666666,
+   "kind": "usd",
+   "label": "edge_trim median Pro payout per standard hour",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "edge_trim"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "$46.11"
+  },
+  "F262": {
+   "id": "F262",
+   "value": 1.0792759051186016,
+   "kind": "multiple",
+   "label": "edge_trim payout per hour / fleet median",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "edge_trim"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "1.08\u00d7"
+  },
+  "F263": {
+   "id": "F263",
+   "value": 0.75,
+   "kind": "rate",
+   "label": "edge_trim median Pro payout share of quoted price",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "edge_trim"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "75.0%"
+  },
+  "F264": {
+   "id": "F264",
+   "value": 5.2027777777777775,
+   "kind": "hours",
+   "label": "edge_trim median hours from offer to claim",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "edge_trim"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "5 h"
+  },
+  "F265": {
+   "id": "F265",
+   "value": 0.041666666666666664,
+   "kind": "rate",
+   "label": "edge_trim S1 miss rate (unclaimed at cutoff), 28d",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "edge_trim"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "4.2%"
+  },
+  "F266": {
+   "id": "F266",
+   "value": 57,
+   "kind": "count",
+   "label": "fertilize jobs requested, 28d",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "fertilize"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "57"
+  },
+  "F267": {
+   "id": "F267",
+   "value": 72.18666666666667,
+   "kind": "usd",
+   "label": "fertilize median Pro payout per standard hour",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "fertilize"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "$72.19"
+  },
+  "F268": {
+   "id": "F268",
+   "value": 1.6897627965043696,
+   "kind": "multiple",
+   "label": "fertilize payout per hour / fleet median",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "fertilize"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "1.69\u00d7"
+  },
+  "F269": {
+   "id": "F269",
+   "value": 0.75,
+   "kind": "rate",
+   "label": "fertilize median Pro payout share of quoted price",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "fertilize"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "75.0%"
+  },
+  "F270": {
+   "id": "F270",
+   "value": 3.978194444444444,
+   "kind": "hours",
+   "label": "fertilize median hours from offer to claim",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "fertilize"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "4 h"
+  },
+  "F271": {
+   "id": "F271",
+   "value": 0.03636363636363636,
+   "kind": "rate",
+   "label": "fertilize S1 miss rate (unclaimed at cutoff), 28d",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "fertilize"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "3.6%"
+  },
+  "F272": {
+   "id": "F272",
+   "value": 210,
+   "kind": "count",
+   "label": "hedge_trim jobs requested, 28d",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "hedge_trim"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "210"
+  },
+  "F273": {
+   "id": "F273",
+   "value": 30.599999999999998,
+   "kind": "usd",
+   "label": "hedge_trim median Pro payout per standard hour",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "hedge_trim"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "$30.60"
+  },
+  "F274": {
+   "id": "F274",
+   "value": 0.7162921348314606,
+   "kind": "multiple",
+   "label": "hedge_trim payout per hour / fleet median",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "hedge_trim"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "0.72\u00d7"
+  },
+  "F275": {
+   "id": "F275",
+   "value": 0.47495861435711995,
+   "kind": "rate",
+   "label": "hedge_trim median Pro payout share of quoted price",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "hedge_trim"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "47.5%"
+  },
+  "F276": {
+   "id": "F276",
+   "value": 24.186666666666667,
+   "kind": "hours",
+   "label": "hedge_trim median hours from offer to claim",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "hedge_trim"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "24 h"
+  },
+  "F277": {
+   "id": "F277",
+   "value": 0.20952380952380953,
+   "kind": "rate",
+   "label": "hedge_trim S1 miss rate (unclaimed at cutoff), 28d",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "hedge_trim"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "21.0%"
+  },
+  "F278": {
+   "id": "F278",
+   "value": 2805,
+   "kind": "count",
+   "label": "mow jobs requested, 28d",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "mow"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "2,805"
+  },
+  "F279": {
+   "id": "F279",
+   "value": 42.09,
+   "kind": "usd",
+   "label": "mow median Pro payout per standard hour",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "mow"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "$42.09"
+  },
+  "F280": {
+   "id": "F280",
+   "value": 0.9852528089887641,
+   "kind": "multiple",
+   "label": "mow payout per hour / fleet median",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "mow"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "0.99\u00d7"
+  },
+  "F281": {
+   "id": "F281",
+   "value": 0.75,
+   "kind": "rate",
+   "label": "mow median Pro payout share of quoted price",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "mow"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "75.0%"
+  },
+  "F282": {
+   "id": "F282",
+   "value": 6.373888888888889,
+   "kind": "hours",
+   "label": "mow median hours from offer to claim",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "mow"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "6 h"
+  },
+  "F283": {
+   "id": "F283",
+   "value": 0.03138847858197932,
+   "kind": "rate",
+   "label": "mow S1 miss rate (unclaimed at cutoff), 28d",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "mow"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "3.1%"
+  },
+  "F284": {
+   "id": "F284",
+   "value": 64,
+   "kind": "count",
+   "label": "mulch jobs requested, 28d",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "mulch"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "64"
+  },
+  "F285": {
+   "id": "F285",
+   "value": 58.045,
+   "kind": "usd",
+   "label": "mulch median Pro payout per standard hour",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "mulch"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "$58.05"
+  },
+  "F286": {
+   "id": "F286",
+   "value": 1.3587312734082397,
+   "kind": "multiple",
+   "label": "mulch payout per hour / fleet median",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "mulch"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "1.36\u00d7"
+  },
+  "F287": {
+   "id": "F287",
+   "value": 0.75,
+   "kind": "rate",
+   "label": "mulch median Pro payout share of quoted price",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "mulch"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "75.0%"
+  },
+  "F288": {
+   "id": "F288",
+   "value": 6.408055555555555,
+   "kind": "hours",
+   "label": "mulch median hours from offer to claim",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "mulch"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "6 h"
+  },
+  "F289": {
+   "id": "F289",
+   "value": 0.14492753623188406,
+   "kind": "rate",
+   "label": "mulch S1 miss rate (unclaimed at cutoff), 28d",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "mulch"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "14.5%"
+  },
+  "F290": {
+   "id": "F290",
+   "value": 51,
+   "kind": "count",
+   "label": "yard_cleanup jobs requested, 28d",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "yard_cleanup"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "51"
+  },
+  "F291": {
+   "id": "F291",
+   "value": 53.932,
+   "kind": "usd",
+   "label": "yard_cleanup median Pro payout per standard hour",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "yard_cleanup"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "$53.93"
+  },
+  "F292": {
+   "id": "F292",
+   "value": 1.2624531835205994,
+   "kind": "multiple",
+   "label": "yard_cleanup payout per hour / fleet median",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "yard_cleanup"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "1.26\u00d7"
+  },
+  "F293": {
+   "id": "F293",
+   "value": 0.75,
+   "kind": "rate",
+   "label": "yard_cleanup median Pro payout share of quoted price",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "yard_cleanup"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "75.0%"
+  },
+  "F294": {
+   "id": "F294",
+   "value": 4.583333333333333,
+   "kind": "hours",
+   "label": "yard_cleanup median hours from offer to claim",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "yard_cleanup"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "5 h"
+  },
+  "F295": {
+   "id": "F295",
+   "value": 0.08888888888888889,
+   "kind": "rate",
+   "label": "yard_cleanup S1 miss rate (unclaimed at cutoff), 28d",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/service-types + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "requested_from": "2026-06-08",
+     "requested_to": "2026-07-06",
+     "service_type": "yard_cleanup"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "service-type economics, jobs requested in last 28d"
+   },
+   "sample_ids": [],
+   "display": "8.9%"
+  },
+  "F296": {
+   "id": "F296",
+   "value": 95,
+   "kind": "count",
+   "label": "S1 misses in slice, 28d",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs/{id} + GET /v1/jobs/{id}/events",
+    "query": {
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "sample of S1 jobs"
+   },
+   "sample_ids": [
+    "JOB-006815",
+    "JOB-008225",
+    "JOB-009479"
+   ],
+   "display": "95"
+  },
+  "F297": {
+   "id": "F297",
+   "value": 99,
+   "kind": "count",
+   "label": "customers with a NS miss, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/customers + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 56,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "customer churn after a NS miss vs no miss, 56d (observational)"
+   },
+   "sample_ids": [],
+   "display": "99"
+  },
+  "F298": {
+   "id": "F298",
+   "value": 25,
+   "kind": "count",
+   "label": "customers churned after a NS miss, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/customers + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 56,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "customer churn after a NS miss vs no miss, 56d (observational)"
+   },
+   "sample_ids": [
+    "CUS-00008",
+    "CUS-00072",
+    "CUS-00572",
+    "CUS-00708",
+    "CUS-00936"
+   ],
+   "display": "25"
+  },
+  "F299": {
+   "id": "F299",
+   "value": 0.25252525252525254,
+   "kind": "rate",
+   "label": "churn rate after a NS miss, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/customers + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 56,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "customer churn after a NS miss vs no miss, 56d (observational)"
+   },
+   "sample_ids": [
+    "CUS-00008",
+    "CUS-00072",
+    "CUS-00572",
+    "CUS-00708",
+    "CUS-00936"
+   ],
+   "display": "25.3%"
+  },
+  "F300": {
+   "id": "F300",
+   "value": 82,
+   "kind": "count",
+   "label": "customers with no NS miss, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/customers + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 56,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "customer churn after a NS miss vs no miss, 56d (observational)"
+   },
+   "sample_ids": [],
+   "display": "82"
+  },
+  "F301": {
+   "id": "F301",
+   "value": 0.036585365853658534,
+   "kind": "rate",
+   "label": "churn rate, customers with no NS miss, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/customers + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 56,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "customer churn after a NS miss vs no miss, 56d (observational)"
+   },
+   "sample_ids": [],
+   "display": "3.7%"
+  },
+  "F302": {
+   "id": "F302",
+   "value": 6.902356902356903,
+   "kind": "ratio",
+   "label": "churn ratio failed vs not, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/customers + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 56,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "customer churn after a NS miss vs no miss, 56d (observational)"
+   },
+   "sample_ids": [],
+   "display": "6.9\u00d7"
+  },
+  "F303": {
+   "id": "F303",
+   "value": 1.563273081511897e-14,
+   "kind": "p_value",
+   "label": "one-sided binomial p, churn after failure vs no failure, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/customers + GET /v1/jobs + GET /v1/events",
+    "query": {
+     "window_days": 56,
+     "region_id": "RGN-04"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "customer churn after a NS miss vs no miss, 56d (observational)"
+   },
+   "sample_ids": [],
+   "display": "<0.001"
+  },
+  "F304": {
+   "id": "F304",
+   "value": 49.0,
+   "kind": "hours",
+   "label": "JOB-010278 hours until window",
+   "source": {
+    "service": "ops",
+    "endpoint": "at-risk rules (GET /v1/jobs, /v1/availability, /v1/forecast)",
+    "query": {
+     "rule": null,
+     "region_id": "RGN-04",
+     "scheduled_date": null
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.at_risk.find"
+   },
+   "sample_ids": [],
+   "display": "49 h"
+  },
+  "F305": {
+   "id": "F305",
+   "value": 49.0,
+   "kind": "hours",
+   "label": "JOB-010504 hours until window",
+   "source": {
+    "service": "ops",
+    "endpoint": "at-risk rules (GET /v1/jobs, /v1/availability, /v1/forecast)",
+    "query": {
+     "rule": null,
+     "region_id": "RGN-04",
+     "scheduled_date": null
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.at_risk.find"
+   },
+   "sample_ids": [],
+   "display": "49 h"
+  },
+  "F306": {
+   "id": "F306",
+   "value": 49.0,
+   "kind": "hours",
+   "label": "JOB-010520 hours until window",
+   "source": {
+    "service": "ops",
+    "endpoint": "at-risk rules (GET /v1/jobs, /v1/availability, /v1/forecast)",
+    "query": {
+     "rule": null,
+     "region_id": "RGN-04",
+     "scheduled_date": null
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.at_risk.find"
+   },
+   "sample_ids": [],
+   "display": "49 h"
+  },
+  "F307": {
+   "id": "F307",
+   "value": 49.0,
+   "kind": "hours",
+   "label": "JOB-010536 hours until window",
+   "source": {
+    "service": "ops",
+    "endpoint": "at-risk rules (GET /v1/jobs, /v1/availability, /v1/forecast)",
+    "query": {
+     "rule": null,
+     "region_id": "RGN-04",
+     "scheduled_date": null
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.at_risk.find"
+   },
+   "sample_ids": [],
+   "display": "49 h"
+  },
+  "F308": {
+   "id": "F308",
+   "value": 4,
+   "kind": "count",
+   "label": "at-risk jobs matching the filter",
+   "source": {
+    "service": "ops",
+    "endpoint": "at-risk rules (GET /v1/jobs, /v1/availability, /v1/forecast)",
+    "query": {
+     "rule": null,
+     "region_id": "RGN-04",
+     "scheduled_date": null
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.at_risk.find"
+   },
+   "sample_ids": [],
+   "display": "4"
+  },
+  "F309": {
+   "id": "F309",
+   "value": 4,
+   "kind": "count",
+   "label": "at-risk jobs flagged R2",
+   "source": {
+    "service": "ops",
+    "endpoint": "at-risk rules (GET /v1/jobs, /v1/availability, /v1/forecast)",
+    "query": {
+     "rule": null,
+     "region_id": "RGN-04",
+     "scheduled_date": null
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.at_risk.find"
+   },
+   "sample_ids": [],
+   "display": "4"
+  },
+  "F310": {
+   "id": "F310",
+   "value": 4,
+   "kind": "count",
+   "label": "at-risk jobs listed",
+   "source": {
+    "service": "ops",
+    "endpoint": "at-risk rules (GET /v1/jobs, /v1/availability, /v1/forecast)",
+    "query": {
+     "rule": null,
+     "region_id": "RGN-04",
+     "scheduled_date": null
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "ops.at_risk.find"
+   },
+   "sample_ids": [],
+   "display": "4"
+  },
+  "F311": {
+   "id": "F311",
+   "value": 382,
+   "kind": "count",
+   "label": "S1 judged jobs, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "region_id": "RGN-04",
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "monitoring finding FND-S1-region-RGN-04 (slice_concentration)"
+   },
+   "sample_ids": [],
+   "display": "382"
+  },
+  "F312": {
+   "id": "F312",
+   "value": 95,
+   "kind": "count",
+   "label": "S1 misses, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "region_id": "RGN-04",
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "monitoring finding FND-S1-region-RGN-04 (slice_concentration)"
+   },
+   "sample_ids": [
+    "JOB-006815",
+    "JOB-006846",
+    "JOB-006847",
+    "JOB-007115",
+    "JOB-007117",
+    "JOB-007135",
+    "JOB-007202",
+    "JOB-007266"
+   ],
+   "display": "95"
+  },
+  "F313": {
+   "id": "F313",
+   "value": 0.2486910994764398,
+   "kind": "rate",
+   "label": "S1 miss rate, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "region_id": "RGN-04",
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "monitoring finding FND-S1-region-RGN-04 (slice_concentration)"
+   },
+   "sample_ids": [
+    "JOB-006815",
+    "JOB-006846",
+    "JOB-006847",
+    "JOB-007115",
+    "JOB-007117",
+    "JOB-007135",
+    "JOB-007202",
+    "JOB-007266"
+   ],
+   "display": "24.9%"
+  },
+  "F314": {
+   "id": "F314",
+   "value": 0.023031434796140678,
+   "kind": "rate",
+   "label": "S1 miss rate, all other jobs",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "region_id": "RGN-04",
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "monitoring finding FND-S1-region-RGN-04 (slice_concentration)"
+   },
+   "sample_ids": [],
+   "display": "2.3%"
+  },
+  "F315": {
+   "id": "F315",
+   "value": 10.79789868402434,
+   "kind": "ratio",
+   "label": "S1 miss-rate ratio, region=RGN-04 vs all other jobs",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "region_id": "RGN-04",
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "monitoring finding FND-S1-region-RGN-04 (slice_concentration)"
+   },
+   "sample_ids": [],
+   "display": "10.8\u00d7"
+  },
+  "F316": {
+   "id": "F316",
+   "value": 1.8793781885065304e-67,
+   "kind": "p_value",
+   "label": "one-sided binomial p, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "region_id": "RGN-04",
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "monitoring finding FND-S1-region-RGN-04 (slice_concentration)"
+   },
+   "sample_ids": [],
+   "display": "<0.001"
+  },
+  "F317": {
+   "id": "F317",
+   "value": 7.385956280830665e-65,
+   "kind": "p_value",
+   "label": "Benjamini-Hochberg q, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "region_id": "RGN-04",
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "monitoring finding FND-S1-region-RGN-04 (slice_concentration)"
+   },
+   "sample_ids": [],
+   "display": "<0.001"
+  },
+  "F318": {
+   "id": "F318",
+   "value": "2026-06-08",
+   "kind": "date",
+   "label": "detected onset week, region=RGN-04",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "region_id": "RGN-04",
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "monitoring finding FND-S1-region-RGN-04 (slice_concentration)"
+   },
+   "sample_ids": [],
+   "display": "2026-06-08"
+  },
+  "F319": {
+   "id": "F319",
+   "value": "2026-06-08T07:00:00Z",
+   "kind": "date",
+   "label": "finding window from",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "region_id": "RGN-04",
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "monitoring finding FND-S1-region-RGN-04 (slice_concentration)"
+   },
+   "sample_ids": [],
+   "display": "2026-06-08T07:00:00Z"
+  },
+  "F320": {
+   "id": "F320",
+   "value": "2026-07-06T07:00:00Z",
+   "kind": "date",
+   "label": "finding window to",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "region_id": "RGN-04",
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "monitoring finding FND-S1-region-RGN-04 (slice_concentration)"
+   },
+   "sample_ids": [],
+   "display": "2026-07-06T07:00:00Z"
+  },
+  "F321": {
+   "id": "F321",
+   "value": 28,
+   "kind": "count",
+   "label": "finding window days",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "region_id": "RGN-04",
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "monitoring finding FND-S1-region-RGN-04 (slice_concentration)"
+   },
+   "sample_ids": [],
+   "display": "28"
+  },
+  "F322": {
+   "id": "F322",
+   "value": 30,
+   "kind": "number",
+   "label": "detector threshold min_n (config/detection.yaml)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "region_id": "RGN-04",
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "monitoring finding FND-S1-region-RGN-04 (slice_concentration)"
+   },
+   "sample_ids": [],
+   "display": "30.00"
+  },
+  "F323": {
+   "id": "F323",
+   "value": 2.0,
+   "kind": "number",
+   "label": "detector threshold min_ratio (config/detection.yaml)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "region_id": "RGN-04",
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "monitoring finding FND-S1-region-RGN-04 (slice_concentration)"
+   },
+   "sample_ids": [],
+   "display": "2.00"
+  },
+  "F324": {
+   "id": "F324",
+   "value": 0.01,
+   "kind": "number",
+   "label": "detector threshold max_q_value (config/detection.yaml)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "region_id": "RGN-04",
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "monitoring finding FND-S1-region-RGN-04 (slice_concentration)"
+   },
+   "sample_ids": [],
+   "display": "0.01"
+  },
+  "F325": {
+   "id": "F325",
+   "value": 0.5,
+   "kind": "number",
+   "label": "detector threshold max_slice_share (config/detection.yaml)",
+   "source": {
+    "service": "marketplace",
+    "endpoint": "GET /v1/jobs + GET /v1/events",
+    "query": {
+     "region_id": "RGN-04",
+     "scheduled_from": "2026-06-08",
+     "scheduled_to": "2026-07-06"
+    },
+    "as_of": "2026-07-06T07:00:00Z",
+    "computation": "monitoring finding FND-S1-region-RGN-04 (slice_concentration)"
+   },
+   "sample_ids": [],
+   "display": "0.50"
+  }
+ },
+ "known_terms": [
+  "2026-05-18",
+  "2026-05-25",
+  "2026-06-01",
+  "2026-06-08",
+  "2026-06-15",
+  "2026-07-08",
+  "CUS-00008",
+  "CUS-00072",
+  "CUS-00572",
+  "CUS-00708",
+  "CUS-00936",
+  "FND-NS-pro_id-PRO-0066",
+  "FND-NS-region-RGN-04",
+  "FND-NS-service_type-hedge_trim",
+  "FND-NS-vertical-landscaping",
+  "FND-S1-level_shift",
+  "FND-S1-region-RGN-04",
+  "FND-S1-service_type-hedge_trim",
+  "FND-S1-vertical-landscaping",
+  "FND-S2-pro_id-PRO-0066",
+  "FND-S3-pro_id-PRO-0069",
+  "FND-S3-region-RGN-05",
+  "JOB-005490",
+  "JOB-005507",
+  "JOB-005548",
+  "JOB-006073",
+  "JOB-006075",
+  "JOB-006642",
+  "JOB-006735",
+  "JOB-006753",
+  "JOB-006815",
+  "JOB-006845",
+  "JOB-006846",
+  "JOB-006847",
+  "JOB-006858",
+  "JOB-006967",
+  "JOB-006990",
+  "JOB-006995",
+  "JOB-007027",
+  "JOB-007033",
+  "JOB-007038",
+  "JOB-007048",
+  "JOB-007115",
+  "JOB-007117",
+  "JOB-007129",
+  "JOB-007135",
+  "JOB-007141",
+  "JOB-007179",
+  "JOB-007196",
+  "JOB-007202",
+  "JOB-007216",
+  "JOB-007260",
+  "JOB-007266",
+  "JOB-007271",
+  "JOB-007439",
+  "JOB-007444",
+  "JOB-007455",
+  "JOB-007595",
+  "JOB-007686",
+  "JOB-008219",
+  "JOB-008225",
+  "JOB-008268",
+  "JOB-008364",
+  "JOB-008370",
+  "JOB-008523",
+  "JOB-008962",
+  "JOB-008988",
+  "JOB-009112",
+  "JOB-009115",
+  "JOB-009135",
+  "JOB-009149",
+  "JOB-009210",
+  "JOB-009412",
+  "JOB-009479",
+  "JOB-009486",
+  "JOB-009544",
+  "JOB-009910",
+  "JOB-009930",
+  "JOB-010048",
+  "JOB-010278",
+  "JOB-010504",
+  "JOB-010520",
+  "JOB-010523",
+  "JOB-010536",
+  "PRO-0040",
+  "PRO-0041",
+  "PRO-0042",
+  "PRO-0047",
+  "PRO-0050",
+  "PRO-0066",
+  "PRO-0069",
+  "RGN-01",
+  "RGN-02",
+  "RGN-03",
+  "RGN-04",
+  "RGN-05",
+  "RGN-06",
+  "RGN-07",
+  "RGN-08",
+  "aerate",
+  "all",
+  "edge_trim",
+  "fertilize",
+  "hedge_trim",
+  "landscaping",
+  "mow",
+  "mulch",
+  "yard_cleanup"
+ ],
+ "as_of": "2026-07-06T07:00:00Z",
+ "cli_session": "CLI-64995f8bef",
+ "note": "Investigated in Claude Code through ops.cli tools; verified server side by the same verifier as the app's Analysis agent. Token usage and cost are not available for Claude Code runs."
+}

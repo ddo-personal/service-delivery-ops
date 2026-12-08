@@ -9,6 +9,9 @@ the tools on its replica of the simulators' APIs. Every number comes back as a f
   .venv/bin/python -m ops.cli tools list                  tools and their arguments
   .venv/bin/python -m ops.cli tools list_at_risk rule=R1  run a tool (args as key=value, or --json '{...}')
   .venv/bin/python -m ops.cli verify draft.md             verify + render a drafted answer (or - for stdin)
+  .venv/bin/python -m ops.cli diagnose FND-... --file dx.json --model claude-opus-5-5
+                                                          verify a structured diagnosis (max 2 retries,
+                                                          then dropped) and record it for replay
   .venv/bin/python -m ops.cli propose C2 --who "Dana" --rationale-file why.md
                                                           queue a code-built option for human approval
 
@@ -130,6 +133,39 @@ class Cli:
                 self.say(f"- {e}")
         return 0 if res["ok"] else 1
 
+    def cmd_diagnose(self, a) -> int:
+        raw = sys.stdin.read() if a.file == "-" else Path(a.file).read_text()
+        try:
+            dx = json.loads(raw)
+        except ValueError as e:
+            self.say(f"error: {a.file} is not valid JSON ({e})")
+            return 2
+        try:
+            res = self.with_session("POST", "/api/cli/sessions/{sid}/diagnosis",
+                                    json={"finding_id": a.finding_id, "diagnosis": dx, "model": a.model,
+                                          "record": not a.no_record})
+        except RuntimeError as e:
+            try:
+                body = json.loads(str(e))
+            except ValueError:
+                raise e
+            if body.get("status") not in ("rejected", "dropped"):
+                raise RuntimeError(body.get("error") or str(e))
+            if body["status"] == "dropped":
+                self.say(f"DROPPED: {body.get('note') or body.get('error')}. Nothing was recorded."
+                         + (" Last errors:" if body.get("errors") else ""))
+            else:
+                self.say(f"REJECTED by the verifier (draft {body['drafts']}; {body['retries_left']} "
+                         "retr{} left). Fix exactly these and submit again:".format("y" if body["retries_left"] == 1 else "ies"))
+            for err in body.get("errors", []):
+                self.say(f"- {err}")
+            return 1
+        self.say(f"ACCEPTED by the verifier (draft {res['drafts']}).")
+        if res.get("recording_file"):
+            self.say(f"Recorded: {res['recording_file']} (replayed on {res['view']} in AGENT_MODE=replay)")
+        self.say(f"View: {base_url()}{res['view']}")
+        return 0
+
     def cmd_propose(self, a) -> int:
         rationale = Path(a.rationale_file).read_text() if a.rationale_file != "-" else sys.stdin.read()
         try:
@@ -159,6 +195,11 @@ def build_parser() -> argparse.ArgumentParser:
     v = sub.add_parser("verify", help="verify and render a drafted answer")
     v.add_argument("file", help="path, or - for stdin")
     v.add_argument("--json", action="store_true")
+    dg = sub.add_parser("diagnose", help="verify a structured diagnosis and record it for replay")
+    dg.add_argument("finding_id")
+    dg.add_argument("--file", required=True, help="diagnosis JSON (submit_diagnosis shape), or - for stdin")
+    dg.add_argument("--model", required=True, help="the Claude model the investigation ran on")
+    dg.add_argument("--no-record", action="store_true", help="verify and show in the app, but write no recording")
     pr = sub.add_parser("propose", help="queue a code-built candidate for human approval")
     pr.add_argument("candidate_id")
     pr.add_argument("--who", required=True, help="the person proposing")

@@ -5,6 +5,7 @@ A background thread syncs the replica from the marketplace event feed every few 
 are labelled as simulator controls in the UI.
 """
 
+import json
 import os
 import threading
 import time
@@ -20,7 +21,7 @@ from fastapi.templating import Jinja2Templates
 
 import uuid
 
-from ops import at_risk, cli_tools, config, effectiveness, experiments, monitoring, retention, wbr
+from ops import at_risk, claude_code_runs, cli_tools, config, effectiveness, experiments, monitoring, retention, wbr
 from ops.agents.tools import ToolContext, ToolError
 from ops.candidates import Builder
 from ops.agents import analysis, intervention, recording
@@ -615,7 +616,7 @@ def create_app(http: Optional[Dict[str, httpx.Client]] = None, sync_interval: fl
             state.cli_sessions.pop(next(iter(state.cli_sessions)))
         sid = "CLI-" + uuid.uuid4().hex[:10]
         state.cli_sessions[sid] = {"ctx": ToolContext(state.engine), "candidates": {}, "subject": None,
-                                   "created_sim": state.replica.as_of.strftime(TS)}
+                                   "created_sim": state.replica.as_of.strftime(TS), "tool_calls": []}
         return {"session_id": sid, "as_of": state.replica.as_of.strftime(TS), "agent_mode": config.agent_mode()}
 
     @app.get("/api/cli/tools")
@@ -626,10 +627,17 @@ def create_app(http: Optional[Dict[str, httpx.Client]] = None, sync_interval: fl
     def cli_run_tool(sid: str, name: str, args: Dict = None):
         try:
             sess = cli_session(sid)
+        except ToolError as e:
+            return JSONResponse({"error": str(e)}, status_code=400)
+        log = sess.setdefault("tool_calls", [])
+        try:
             state._open_state()
             out = cli_tools.run(sess["ctx"], name, args or {}, db=state.db, candidates=cli_candidates(sess))
         except (ToolError, TypeError, ValueError) as e:
+            log.append({"round": len(log), "name": name, "input": args or {}, "ok": False, "error": str(e)})
             return JSONResponse({"error": str(e)}, status_code=400)
+        log.append({"round": len(log), "name": name, "input": args or {}, "ok": True,
+                    "result_chars": len(json.dumps(out, default=str))})
         return {"tool": name, "session_id": sid, "as_of": state.replica.as_of.strftime(TS), "result": out}
 
     @app.post("/api/cli/sessions/{sid}/verify")
@@ -642,6 +650,39 @@ def create_app(http: Optional[Dict[str, httpx.Client]] = None, sync_interval: fl
         if res["ok"]:
             res["sources_markdown"] = cli_tools.sources_markdown(res["sources"])
         return res
+
+    @app.post("/api/cli/sessions/{sid}/diagnosis")
+    def cli_diagnosis(sid: str, body: Dict):
+        """Verify a diagnosis written in Claude Code (max 2 retries, then dropped); record it when accepted.
+        It proposes and executes nothing."""
+        try:
+            sess = cli_session(sid)
+        except ToolError as e:
+            return JSONResponse({"error": str(e)}, status_code=400)
+        fid = body.get("finding_id") or ""
+        f = finding(fid)
+        if f is None:
+            return JSONResponse({"error": f"no current finding {fid!r}; see the list_findings tool"}, status_code=404)
+
+        def block(ctx):
+            with state.replica.lock:
+                return analysis.register_finding(ctx, f)
+        out = claude_code_runs.submit(sess, sid, f, block, body.get("diagnosis"), body.get("model", ""),
+                                      state.engine.now)
+        if out["status"] == "error":
+            return JSONResponse(out, status_code=400)
+        if out["status"] != "accepted":
+            return JSONResponse(out, status_code=422)
+        res = out.pop("result")
+        state.analyses[fid] = res
+        if body.get("record", True):
+            try:
+                path = recording.save(res)
+                out["recording_file"] = str(path.relative_to(config.ROOT) if path.is_relative_to(config.ROOT) else path)
+            except recording.SecretInRecording as e:
+                return JSONResponse({"status": "error", "error": str(e)}, status_code=422)
+        out["view"] = f"/analysis/{fid}"
+        return out
 
     @app.post("/api/cli/sessions/{sid}/propose")
     def cli_propose(sid: str, body: Dict):

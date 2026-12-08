@@ -9,7 +9,7 @@ data, and checked by the same verifier the ops app's agents use.
 | Skill | `.claude/skills/service-delivery/SKILL.md` | How to answer: start a session, call tools, draft with `{F#}` placeholders, verify, show the rendered answer and its sources; propose only when asked |
 | Subagent | `.claude/agents/root-cause.md` | Mirrors the Analysis agent (`ops/agents/analysis.py`): at least two hypotheses, at least one rejected, an observational root cause, playbook recommendations |
 | Subagent | `.claude/agents/intervention.md` | Mirrors the Intervention agent (`ops/agents/intervention.py`): chooses among code-built options from `get_candidates`; queues them only when asked |
-| CLI | `ops/cli.py` | Thin HTTP client of the ops app: `session`, `tools`, `verify`, `propose` |
+| CLI | `ops/cli.py` | Thin HTTP client of the ops app: `session`, `tools`, `verify`, `diagnose`, `propose` |
 | Server side | `ops/cli_tools.py`, `/api/cli/*` in `ops/web/app.py` | Sessions with their own fact registry; the agent tools plus `list_findings`, `list_at_risk`, `get_retention_summary`, `list_experiments`, `get_candidates`; free-text verification |
 
 ## How it works
@@ -39,7 +39,17 @@ Claude Code ──bash──▶ ops.cli ──HTTP──▶ ops app /api/cli/* �
 
    On success it prints the rendered answer and a **Sources** list (exit 0). On failure it prints
    the errors (exit 1). The skill allows 2 retries, then the answer is dropped.
-5. `ops.cli propose C2 --who "<name>" --rationale-file why.md` queues one code-built option from
+5. `ops.cli diagnose FND-… --file dx.json --model <model>` submits a diagnosis in the Analysis
+   agent's structured shape (summary, hypotheses, root cause, recommendations), with the session's
+   `{F#}` placeholders.
+   - The server checks it with the same `verify_diagnosis` the app's Analysis agent uses
+     (`ops/claude_code_runs.py`).
+   - Rule 4 is enforced server side: after 2 rejected retries the diagnosis is dropped for that
+     session.
+   - An accepted diagnosis is saved as a recording under `recordings/analysis/`, labelled as a Claude
+     Code run with the model named. `AGENT_MODE=replay` shows it on `/analysis/<finding>`. Claude Code
+     reports no token usage, so the recording carries no cost.
+6. `ops.cli propose C2 --who "<name>" --rationale-file why.md` queues one code-built option from
    `get_candidates`.
    - The rationale is verified as above.
    - It must also cite that option's own amount, weekly budget or per-arm sample size, and no fact
@@ -69,8 +79,9 @@ Claude Code ──bash──▶ ops.cli ──HTTP──▶ ops app /api/cli/* �
 - **In interactive Claude Code, the verifier is a required step, not a hard gate.** The skill tells
   Claude to verify every answer and to show only the rendered, verified text. But nothing stops a
   session from skipping `verify` or editing text after it. The ops app's agents run the verifier
-  inside their tool loop (`ops/agents/runner.py`), where it is enforced. The one hard gate on the CLI
-  path is `propose`: the server verifies the rationale itself and refuses to queue it otherwise.
+  inside their tool loop (`ops/agents/runner.py`), where it is enforced. The CLI path has two hard
+  gates: `diagnose`, which verifies on the server before anything is recorded, and `propose`, which
+  verifies the rationale and refuses to queue it otherwise.
 - A session's facts live in the ops app's memory and are lost when it restarts.
 - The CLI has no authentication beyond the ops app being on localhost. A real deployment would put it
   behind single sign-on and pass the user's identity instead of a typed `--who`.

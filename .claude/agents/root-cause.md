@@ -76,3 +76,32 @@ what failed.
 
 Return the verified, rendered output with its Sources list, plus the session's facts the caller may
 need (for example the finding or region ids) so the intervention subagent can continue.
+
+## Recording a diagnosis (only when asked, for a Monitoring finding FND-…)
+
+When the caller asks to record the diagnosis, submit it in the same structured shape as the ops app's
+Analysis agent, in the **same session** (fact ids belong to it). Write a JSON file in the scratchpad:
+
+```json
+{"summary": {"text": "... {F52} ...", "cites": ["F52"]},
+ "hypotheses": [{"id": "H1", "category": "capacity", "status": "supported", "text": "...", "cites": ["F145"]}],
+ "root_cause": {"category": "capacity", "confidence": "high", "evidence_type": "observational",
+                "text": "...", "cites": ["F187"]},
+ "recommendations": [{"action": "recruit_pros", "target": "RGN-04", "priority": "this_week",
+                      "text": "...", "cites": ["F192"]}],
+ "sample_job_ids": ["JOB-006815"]}
+```
+
+- `category` is one of capacity, pro_behavior, pricing, weather, demand_mix, quality, seasonality,
+  data_issue, other. `status` is supported, rejected or inconclusive. `priority` is now, this_week or
+  later. Every `text` follows the placeholder rules above and lists its facts in `cites`.
+- Submit it, naming the model you are running on:
+
+  ```bash
+  .venv/bin/python -m ops.cli diagnose FND-... --file /path/dx.json --model <model id>
+  ```
+
+- The server runs the same verifier as the app's Analysis agent. Exit 1 lists the errors: fix exactly
+  those and submit again. After 2 retries the server drops the diagnosis for this session (Rule 4).
+- Exit 0 records it under `recordings/analysis/`, labelled as a Claude Code run, and the Analysis page
+  replays it. It proposes and executes nothing.

@@ -142,3 +142,82 @@ def test_lost_session_is_replaced(ops_cli):
     code, text = run(ops_cli, "tools", "get_service_economics")
     assert code == 0 and "started new session" in text
     assert json.loads(cli.session_file.read_text())["session_id"] != "CLI-gone"
+
+
+# ------------------------------------------------------------------ diagnose: Claude Code runs recorded for replay
+FID = "FND-S1-region-RGN-04"
+
+
+def _dx(f: dict) -> dict:
+    """A well-formed diagnosis citing only facts list_findings returned in this session."""
+    rate, rest, ratio = f["miss_rate"]["fact"], f["comparison_miss_rate"]["fact"], f["ratio"]["fact"]
+    return {
+        "summary": {"text": f"{FID} misses at {{{rate}}} against {{{rest}}} elsewhere.", "cites": [rate, rest]},
+        "hypotheses": [
+            {"id": "H1", "category": "capacity", "status": "supported",
+             "text": f"The slice misses at {{{ratio}}} the rate of the rest.", "cites": [ratio]},
+            {"id": "H2", "category": "weather", "status": "rejected",
+             "text": f"Weather does not explain a gap of {{{ratio}}}.", "cites": [ratio]}],
+        "root_cause": {"category": "capacity", "confidence": "medium", "evidence_type": "observational",
+                       "text": f"Observational: the slice misses at {{{rate}}}.", "cites": [rate]},
+        "recommendations": [{"action": "monitor", "target": FID, "priority": "this_week",
+                             "text": f"Keep watching the miss rate of {{{rate}}}.", "cites": [rate]}],
+        "sample_job_ids": f["sample_job_ids"],
+    }
+
+
+def _finding(cli_out) -> dict:
+    fs = tool(cli_out, "list_findings")["result"]["findings"]
+    return next(x for x in fs if x["finding_id"] == FID)
+
+
+def test_diagnose_rejects_then_drops_after_two_retries(ops_cli, tmp_path, monkeypatch):
+    from ops.agents import recording
+    monkeypatch.setattr(recording, "recordings_dir", lambda kind="analysis": tmp_path / "rec" / kind)
+    run(ops_cli, "session", "new")
+    bad = _dx(_finding(ops_cli))
+    bad["summary"]["text"] = "The slice misses at 24.9% of jobs."          # a typed number, untraced
+    p = tmp_path / "bad.json"
+    p.write_text(json.dumps(bad))
+    for attempt in (1, 2):
+        code, text = run(ops_cli, "diagnose", FID, "--file", str(p), "--model", "claude-opus-5-5")
+        assert code == 1 and "REJECTED" in text and "summary" in text, text
+    code, text = run(ops_cli, "diagnose", FID, "--file", str(p), "--model", "claude-opus-5-5")
+    assert code == 1 and "DROPPED" in text, text                          # third rejection: dropped (Rule 4)
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps(_dx(_finding(ops_cli))))
+    code, text = run(ops_cli, "diagnose", FID, "--file", str(good), "--model", "claude-opus-5-5")
+    assert code == 1 and "DROPPED" in text and "already dropped" in text  # no fourth chance in this session
+    assert not (tmp_path / "rec").exists()                                # nothing recorded
+
+
+def test_diagnose_accepts_records_and_replays(ops_cli, tmp_path, monkeypatch):
+    from ops.agents import recording
+    monkeypatch.setattr(recording, "recordings_dir", lambda kind="analysis": tmp_path / "rec" / kind)
+    monkeypatch.setenv("AGENT_MODE", "replay")
+    run(ops_cli, "session", "new")
+    p = tmp_path / "dx.json"
+    p.write_text(json.dumps(_dx(_finding(ops_cli))))
+    with pytest.raises(SystemExit):                                       # --model is required
+        run(ops_cli, "diagnose", FID, "--file", str(p))
+    code, text = run(ops_cli, "diagnose", FID, "--file", str(p), "--model", "claude-opus-5-5")
+    assert code == 0 and "ACCEPTED" in text and "Recorded:" in text, text
+    rec = recording.find(FID)
+    assert rec["status"] == "accepted" and rec["mode"] == "claude_code" and rec["models_used"] == ["claude-opus-5-5"]
+    assert rec["cost_usd"] is None and rec["usage"] == {}
+    assert [c["name"] for c in rec["tool_calls"]] == ["list_findings"]                    # the audit trail
+    assert len(rec["drafts"]) == 1 and rec["drafts"][0]["errors"] == []
+    cli, _ = ops_cli
+    page = cli.client.get(f"/analysis/{FID}").text
+    assert "Run in Claude Code" in page and "observational" in page
+    code, text = run(ops_cli, "diagnose", FID, "--file", str(p), "--model", "claude-opus-5-5")
+    assert code == 2 and "already accepted" in text                       # one accepted diagnosis per session
+
+
+def test_diagnose_structure_errors_are_listed():
+    from ops.claude_code_runs import structure_errors
+    assert structure_errors([]) == ["diagnosis: must be a JSON object"]
+    errs = structure_errors({"summary": {"text": "x"}, "hypotheses": [{}], "root_cause": {}, "recommendations": "no"})
+    assert "summary: missing field 'cites'" in errs
+    assert any(e.startswith("hypotheses[0]: missing field") for e in errs)
+    assert "recommendations: missing, or not a list" in errs

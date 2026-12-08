@@ -63,6 +63,7 @@ pre.errs { white-space: pre-wrap; font-size: 12px; margin: 4px 0 0; }
   <span class="pill st-{{ res.status }}"><span class="dot" aria-hidden="true"></span>{{ res.status }}</span>
   <span class="kv">
     {% if res.replayed %}Replayed from recording · {% endif %}
+    {% if res.mode == "claude_code" %}Run in Claude Code (root-cause subagent through ops.cli tools; no API usage recorded) · {% endif %}
     model {{ (res.models_used or [])|join(", ") }} · data as of {{ res.as_of }} · run at {{ res.recorded_at }}
     · {{ (res.tool_calls or [])|length }} tool calls · {{ (res.drafts or [])|length }} draft(s) verified
     {% if res.usage %}· {{ "{:,}".format(res.usage.input_tokens + res.usage.get("cache_read_input_tokens", 0) + res.usage.get("cache_creation_input_tokens", 0)) }} in / {{ "{:,}".format(res.usage.output_tokens) }} out tokens{% endif %}
